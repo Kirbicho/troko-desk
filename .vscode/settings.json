@@ -1,0 +1,1 @@
+{"[json]":{"editor.defaultFormatter":"vscode.json-language-features"},"[rust]":{"editor.defaultFormatter":"rust-lang.rust-analyzer"},"editor.formatOnSave":true,"files.eol":"\n","rust-analyzer.check.command":"clippy"}

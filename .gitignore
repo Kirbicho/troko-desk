@@ -1,0 +1,15 @@
+# Dependencias y artefactos de compilación
+/node_modules
+/src-tauri/target
+/src-tauri/gen/schemas
+
+# Modelos de IA (pesados; se colocan en la carpeta de datos de la app)
+/src-tauri/models
+
+# Paquete de entrega (instalador grande)
+/entrega
+
+# Sistema
+.DS_Store
+Thumbs.db
+*.log

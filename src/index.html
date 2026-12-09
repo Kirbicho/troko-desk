@@ -1,0 +1,2817 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<link rel="icon" href="data:," />
+<title>Troko Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+:root{
+  --bg:#0a111f; --bg2:#0d1526; --panel:#121d33; --panel2:#16233c; --panel3:#1a2947;
+  --line:#22345a; --line2:#2c4470;
+  --text:#eef3fb; --muted:#93a5c4; --muted2:#6d81a3;
+  --accent:#b7e332; --accent-ink:#1c2a05; --accent-soft:rgba(183,227,50,.14);
+  --ok:#4ade80; --warn:#fbbf24; --bad:#f87171; --info:#60a5fa;
+  --radius:14px; --shadow:0 18px 50px rgba(0,0,0,.45);
+  color-scheme:dark;
+}
+body.light{
+  --bg:#eef1f7; --bg2:#e6ebf4; --panel:#ffffff; --panel2:#f4f7fc; --panel3:#e9eef7;
+  --line:#d6deee; --line2:#bccbe6;
+  --text:#12203a; --muted:#54678a; --muted2:#7c8dab;
+  --accent:#7fb800; --accent-ink:#ffffff; --accent-soft:rgba(127,184,0,.12);
+  --shadow:0 18px 50px rgba(30,50,90,.16);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{
+  margin:0; font-family:"Manrope",system-ui,sans-serif; background:var(--bg); color:var(--text);
+  overflow:hidden;
+}
+button,[role="button"],select,summary,input:not([type="checkbox"]){min-height:2.25rem}
+button{font-family:inherit; cursor:pointer}
+input,select,textarea{font-family:inherit}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-thumb{background:var(--line2);border-radius:99px}
+::-webkit-scrollbar-track{background:transparent}
+svg.ic{width:19px;height:19px;flex:none;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+svg.ic.sm{width:15px;height:15px}
+svg.ic.lg{width:24px;height:24px}
+
+/* ============ APP SHELL ============ */
+#app{display:flex;height:100dvh;width:100%}
+/* ---- Sidebar ---- */
+#sidebar{
+  width:236px;flex:none;background:linear-gradient(180deg,var(--bg2),var(--bg));
+  border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px 14px;
+}
+.brand{display:flex;gap:11px;align-items:center;padding:2px 6px 16px}
+.brand .logo{
+  width:40px;height:40px;border-radius:11px;background:var(--accent);color:var(--accent-ink);
+  display:grid;place-items:center;font-weight:800;font-size:21px;box-shadow:0 6px 18px rgba(183,227,50,.25);
+}
+.brand h1{font-size:17px;margin:0;line-height:1.1}
+.brand small{display:block;font-size:9.5px;letter-spacing:.22em;color:var(--muted);font-weight:700;margin-top:3px}
+.status-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);
+  padding:12px 13px;margin-bottom:18px;
+}
+.status-card .row{display:flex;align-items:center;gap:8px;font-weight:700;font-size:13.5px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px rgba(74,222,128,.15);animation:pulse 2.4s infinite}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(74,222,128,.18)}50%{box-shadow:0 0 0 6px rgba(74,222,128,.05)}}
+.status-card p{margin:6px 0 0;font-size:12px;color:var(--muted);line-height:1.45}
+.nav-label{font-size:10px;letter-spacing:.2em;color:var(--muted2);font-weight:800;padding:0 8px 8px}
+nav#mainNav{display:flex;flex-direction:column;gap:3px}
+.nav-item{
+  display:flex;align-items:center;gap:11px;padding:10px 11px;border-radius:10px;border:1px solid transparent;
+  background:none;color:var(--muted);font-size:14px;font-weight:600;text-align:left;width:100%;position:relative;
+  transition:background .15s,color .15s;min-height:42px;
+}
+.nav-item:hover{background:var(--panel);color:var(--text)}
+.nav-item.active{background:var(--accent-soft);color:var(--accent);border-color:rgba(183,227,50,.25)}
+.nav-item.active::before{content:"";position:absolute;left:-14px;top:20%;height:60%;width:3px;border-radius:3px;background:var(--accent)}
+.nav-item .badge{margin-left:auto;background:var(--accent);color:var(--accent-ink);font-size:11px;font-weight:800;border-radius:99px;padding:1px 7px}
+.nav-item .badge.gray{background:var(--panel3);color:var(--muted)}
+.side-foot{margin-top:auto;border-top:1px solid var(--line);padding-top:12px}
+.side-foot .ver{display:flex;justify-content:space-between;font-size:11.5px;color:var(--muted2);padding:8px 6px 0}
+
+/* ---- Main ---- */
+#main{flex:1;display:flex;flex-direction:column;min-width:0;background:
+  radial-gradient(900px 480px at 85% -10%,rgba(183,227,50,.07),transparent 60%),
+  radial-gradient(700px 500px at -10% 110%,rgba(56,120,246,.08),transparent 60%),var(--bg)}
+body.light #main{background:radial-gradient(900px 480px at 85% -10%,rgba(127,184,0,.08),transparent 60%),var(--bg)}
+#topbar{
+  display:flex;align-items:flex-start;gap:14px;padding:20px 26px 6px;flex-wrap:wrap;
+}
+#topbar .titles{flex:1;min-width:180px}
+#topbar h2{margin:0;font-size:24px;letter-spacing:-.01em}
+#topbar .sub{color:var(--muted);font-size:13.5px;margin-top:3px}
+.local-pill{
+  display:flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);
+  border-radius:99px;padding:7px 13px;font-size:12px;font-weight:800;letter-spacing:.04em;color:var(--accent);
+}
+.local-pill .dot{background:var(--accent);box-shadow:none;animation:none}
+#clock{font-family:"IBM Plex Mono",monospace;font-size:14px;color:var(--muted);padding-top:8px}
+#viewWrap{flex:1;overflow-y:auto;padding:16px 26px 30px;scroll-behavior:smooth}
+.view{display:none;animation:fadeIn .25s ease}
+.view.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ============ GENERIC UI ============ */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:18px}
+.card h3{margin:0 0 4px;font-size:15.5px}
+.card .hint{color:var(--muted);font-size:12.5px;line-height:1.5}
+.btn{
+  display:inline-flex;align-items:center;gap:8px;border-radius:10px;border:1px solid var(--line2);
+  background:var(--panel2);color:var(--text);font-weight:700;font-size:13.5px;padding:8px 15px;
+  transition:filter .15s,background .15s;min-height:38px;
+}
+.btn:hover{filter:brightness(1.12)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.btn.danger{background:transparent;border-color:rgba(248,113,113,.5);color:var(--bad)}
+.btn.ghost{background:transparent;border-color:transparent;color:var(--muted)}
+.btn.ghost:hover{color:var(--text);background:var(--panel2)}
+.btn.small{padding:5px 11px;min-height:34px;font-size:12.5px}
+.icon-btn{
+  width:38px;height:38px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);
+  color:var(--muted);display:inline-grid;place-items:center;flex:none;
+}
+.icon-btn:hover{color:var(--text)}
+input[type=text],input[type=email],input[type=number],input[type=time],select,textarea{
+  background:var(--bg2);border:1px solid var(--line2);border-radius:10px;color:var(--text);
+  padding:9px 12px;font-size:14px;outline:none;width:100%;
+}
+input:focus,select:focus,textarea:focus{border-color:var(--accent)}
+textarea{resize:vertical}
+.chip{
+  display:inline-flex;align-items:center;gap:6px;border-radius:99px;border:1px solid var(--line2);
+  background:var(--panel2);color:var(--muted);font-size:12px;font-weight:700;padding:5px 12px;min-height:32px;cursor:pointer;
+}
+.chip.on{background:var(--accent-soft);color:var(--accent);border-color:rgba(183,227,50,.4)}
+.tag{font-size:11px;font-weight:700;border-radius:6px;padding:2px 8px;background:var(--panel3);color:var(--muted)}
+.tag.lime{background:var(--accent-soft);color:var(--accent)}
+.tag.blue{background:rgba(96,165,250,.15);color:var(--info)}
+.tag.amber{background:rgba(251,191,36,.15);color:var(--warn)}
+.empty{border:1.5px dashed var(--line2);border-radius:var(--radius);padding:28px;text-align:center;color:var(--muted);font-size:13.5px;line-height:1.6}
+.progress{height:8px;border-radius:99px;background:var(--panel3);overflow:hidden}
+.progress>i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .4s ease}
+.switch{position:relative;width:46px;height:26px;flex:none;display:inline-block}
+.switch input{opacity:0;width:100%;height:100%;position:absolute;margin:0;cursor:pointer}
+.switch .tr{position:absolute;inset:0;background:var(--panel3);border:1px solid var(--line2);border-radius:99px;transition:.2s;pointer-events:none}
+.switch .tr::after{content:"";position:absolute;top:2px;left:2px;width:20px;height:20px;border-radius:50%;background:var(--muted);transition:.2s}
+.switch input:checked + .tr{background:var(--accent);border-color:var(--accent)}
+.switch input:checked + .tr::after{left:22px;background:var(--accent-ink)}
+input[type=range]{accent-color:var(--accent);width:100%}
+.kbd{font-family:"IBM Plex Mono",monospace;font-size:11px;background:var(--panel3);border:1px solid var(--line2);border-bottom-width:2px;border-radius:5px;padding:1px 6px}
+
+/* ============ INICIO ============ */
+.hero{
+  border-radius:18px;padding:30px 30px 26px;position:relative;overflow:hidden;
+  background:linear-gradient(120deg,#12283f,#0f2c22 55%,#1a2f10);border:1px solid var(--line2);color:#eef3fb;
+}
+body.light .hero{background:linear-gradient(120deg,#173a5e,#14532d 55%,#365314)}
+.hero::after{content:"";position:absolute;right:-70px;top:-70px;width:280px;height:280px;border-radius:50%;
+  background:radial-gradient(circle,rgba(183,227,50,.35),transparent 65%)}
+.hero .phase{display:inline-block;background:rgba(183,227,50,.18);border:1px solid rgba(183,227,50,.5);color:#cdf27a;
+  font-size:11px;font-weight:800;letter-spacing:.12em;border-radius:99px;padding:5px 13px}
+.hero h3{font-size:27px;margin:16px 0 10px;letter-spacing:-.01em;position:relative;z-index:1}
+.hero p{margin:0;max-width:620px;color:#c3d2e8;line-height:1.6;font-size:14.5px;position:relative;z-index:1}
+.stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-top:16px}
+.stat{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:15px 17px}
+.stat .k{font-size:10.5px;letter-spacing:.14em;color:var(--muted2);font-weight:800}
+.stat .v{font-size:17px;font-weight:800;margin-top:7px;display:flex;align-items:center;gap:8px}
+.stat .v.lime{color:var(--accent)}
+.mod-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:14px}
+.mod-card{
+  display:flex;gap:14px;align-items:flex-start;text-align:left;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:17px;color:var(--text);width:100%;transition:border-color .15s,transform .15s;
+}
+.mod-card:hover{border-color:var(--accent);transform:translateY(-2px)}
+.mod-card .mi{width:42px;height:42px;border-radius:11px;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;flex:none}
+.mod-card b{font-size:15px;display:block}
+.mod-card span{font-size:12.5px;color:var(--muted);line-height:1.45;display:block;margin-top:3px}
+.quick-row{display:grid;grid-template-columns:1.4fr 1fr;gap:14px;margin-top:14px}
+.mini-list{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+.mini-item{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:9px 12px;font-size:13.5px}
+.mini-item .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+/* ============ CHAT ============ */
+#view-chat{height:100%}
+.chat-shell{display:flex;flex-direction:column;height:calc(100dvh - 165px);min-height:380px;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.chat-head{display:flex;align-items:center;gap:12px;padding:13px 18px;border-bottom:1px solid var(--line);background:var(--panel2);flex-wrap:wrap}
+.chat-head .avatar{width:38px;height:38px;border-radius:11px;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;font-weight:800}
+.chat-head b{font-size:14.5px}
+.chat-head small{display:block;color:var(--muted);font-size:12px}
+.chat-head .sp{flex:1}
+#chatLog{flex:1;overflow-y:auto;padding:20px;display:flex;flex-direction:column;gap:14px}
+.msg{display:flex;gap:10px;max-width:82%;animation:fadeIn .2s ease}
+.msg .av{width:30px;height:30px;border-radius:9px;flex:none;display:grid;place-items:center;font-size:12px;font-weight:800}
+.msg.ai{align-self:flex-start}
+.msg.ai .av{background:var(--accent-soft);color:var(--accent);border:1px solid rgba(183,227,50,.3)}
+.msg.me{align-self:flex-end;flex-direction:row-reverse}
+.msg.me .av{background:var(--panel3);color:var(--muted)}
+.msg .bubble{border-radius:14px;padding:11px 15px;font-size:14px;line-height:1.6;white-space:pre-wrap;word-break:break-word}
+.msg.ai .bubble{background:var(--panel2);border:1px solid var(--line);border-top-left-radius:4px}
+.msg.me .bubble{background:var(--accent);color:var(--accent-ink);border-top-right-radius:4px;font-weight:600}
+.msg .bubble ul{margin:6px 0 0;padding-left:18px}
+.typing{display:inline-flex;gap:5px;padding:4px 2px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:tb 1s infinite}
+.typing i:nth-child(2){animation-delay:.15s}.typing i:nth-child(3){animation-delay:.3s}
+@keyframes tb{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-3px)}}
+.suggest{display:flex;gap:8px;flex-wrap:wrap;padding:0 18px 12px}
+.action-card{border:1px solid rgba(183,227,50,.4);background:var(--accent-soft);border-radius:14px;padding:12px 14px;min-width:220px;max-width:420px}
+.action-card .ac-head{display:flex;align-items:center;gap:8px;color:var(--accent);text-transform:uppercase;letter-spacing:.06em}
+.action-card .ac-head b{font-size:12px;font-weight:800}
+.action-card .ac-body{display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap}
+.action-card .ac-detail{color:var(--text);font-weight:700;font-size:13.5px;flex:1;min-width:0}
+.chat-input{border-top:1px solid var(--line);padding:13px 14px;display:flex;gap:9px;align-items:flex-end;background:var(--panel2)}
+.chat-input textarea{flex:1;max-height:110px;min-height:44px;border-radius:12px}
+#sendBtn{width:46px;height:46px;border-radius:12px;background:var(--accent);border:none;color:var(--accent-ink);display:grid;place-items:center;flex:none}
+#sendBtn:disabled{opacity:.45;cursor:not-allowed}
+#micBtn.recording{background:var(--bad)!important;color:#fff!important;border-color:var(--bad)}
+
+/* ============ TAREAS / HÁBITOS ============ */
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:14px}
+.toolbar .grow{flex:1;min-width:150px}
+.task-list,.habit-list{display:flex;flex-direction:column;gap:10px}
+.task{
+  display:flex;gap:13px;align-items:flex-start;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:14px 16px;
+}
+.task.done{opacity:.62}
+.task .check{
+  width:26px;height:26px;min-height:26px;border-radius:8px;border:2px solid var(--line2);background:transparent;
+  color:transparent;display:grid;place-items:center;flex:none;margin-top:1px;padding:0;
+}
+.task.done .check{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.task .body{flex:1;min-width:0}
+.task .t{font-weight:700;font-size:14.5px}
+.task.done .t{text-decoration:line-through}
+.task .d{color:var(--muted);font-size:12.5px;margin-top:2px;line-height:1.5}
+.task .meta{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.prio{font-size:11px;font-weight:800;border-radius:6px;padding:2px 8px}
+.prio.alta{background:rgba(248,113,113,.16);color:var(--bad)}
+.prio.media{background:rgba(251,191,36,.16);color:var(--warn)}
+.prio.baja{background:rgba(96,165,250,.16);color:var(--info)}
+.state-sel{width:auto!important;padding:5px 9px!important;font-size:12.5px!important;min-height:32px}
+.form-grid{display:grid;grid-template-columns:1fr 150px 150px;gap:10px}
+.form-grid .full{grid-column:1/-1}
+.habit{
+  display:flex;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--line);
+  border-radius:var(--radius);padding:15px 17px;flex-wrap:wrap;
+}
+.habit .hi{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;flex:none}
+.habit .body{flex:1;min-width:160px}
+.habit .t{font-weight:800;font-size:15px}
+.habit .d{color:var(--muted);font-size:12.5px;margin-top:2px}
+.week{display:flex;gap:5px}
+.week .day{width:30px;text-align:center}
+.week .day small{display:block;font-size:9.5px;color:var(--muted2);font-weight:700;margin-bottom:4px}
+.week .day .pip{width:26px;height:26px;margin:0 auto;border-radius:8px;border:1.5px solid var(--line2);display:grid;place-items:center;color:transparent;font-size:12px}
+.week .day .pip.hit{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.week .day .pip.today{border-color:var(--accent);border-style:dashed}
+.streak{font-family:"IBM Plex Mono",monospace;font-weight:600;font-size:13px;color:var(--warn);display:flex;align-items:center;gap:5px}
+
+/* ============ ENFOQUE ============ */
+.focus-grid{display:grid;grid-template-columns:1.15fr 1fr;gap:16px;align-items:start}
+.timer-card{text-align:center;padding:28px 20px}
+.ring-wrap{position:relative;width:250px;height:250px;margin:8px auto 4px}
+.ring-wrap svg{transform:rotate(-90deg)}
+.ring-bg{stroke:var(--panel3)}
+.ring-fg{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .5s linear}
+.ring-center{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.ring-center .time{font-family:"IBM Plex Mono",monospace;font-size:52px;font-weight:600;letter-spacing:-.02em}
+.ring-center .lbl{color:var(--muted);font-size:12.5px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;margin-top:4px}
+.mode-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:14px 0 18px}
+.timer-btns{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.session-log{display:flex;flex-direction:column;gap:8px;margin-top:12px;max-height:300px;overflow-y:auto}
+
+/* ============ CORREO ============ */
+.mail-grid{display:grid;grid-template-columns:190px 1fr;gap:0;background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;min-height:480px}
+.mail-folders{border-right:1px solid var(--line);padding:14px 10px;background:var(--panel2);display:flex;flex-direction:column;gap:3px}
+.folder{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:none;border:none;color:var(--muted);font-weight:600;font-size:13.5px;padding:9px 10px;border-radius:9px;min-height:38px}
+.folder:hover{background:var(--panel3);color:var(--text)}
+.folder.on{background:var(--accent-soft);color:var(--accent)}
+.folder .n{margin-left:auto;font-size:11px;background:var(--panel3);border-radius:99px;padding:1px 7px;color:var(--muted)}
+.folder.on .n{background:var(--accent);color:var(--accent-ink)}
+.mail-main{display:flex;flex-direction:column;min-width:0}
+.mail-tools{display:flex;gap:9px;padding:13px 15px;border-bottom:1px solid var(--line);align-items:center;flex-wrap:wrap}
+.mail-list{overflow-y:auto;max-height:560px}
+.mail-item{display:flex;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line);cursor:pointer;align-items:flex-start}
+.mail-item:hover{background:var(--panel2)}
+.mail-item.unread{background:rgba(183,227,50,.045)}
+.mail-item .mav{width:36px;height:36px;border-radius:50%;flex:none;display:grid;place-items:center;font-weight:800;font-size:13px;color:#0d1526}
+.mail-item .mb{flex:1;min-width:0}
+.mail-item .mt{display:flex;gap:8px;align-items:baseline}
+.mail-item .from{font-weight:700;font-size:13.5px;white-space:nowrap}
+.mail-item.unread .from::before{content:"";display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--accent);margin-right:7px}
+.mail-item .when{margin-left:auto;color:var(--muted2);font-size:11.5px;font-family:"IBM Plex Mono",monospace;white-space:nowrap}
+.mail-item .subj{font-size:13.5px;font-weight:600;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mail-item .prev{color:var(--muted);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+.star-btn{background:none;border:none;color:var(--muted2);padding:4px;min-height:32px}
+.star-btn.on{color:var(--warn)}
+.mail-reader{padding:22px 24px;overflow-y:auto;max-height:640px}
+.mail-reader h3{font-size:19px;margin:0 0 4px}
+.mail-reader .rmeta{color:var(--muted);font-size:12.5px;border-bottom:1px solid var(--line);padding-bottom:13px;margin-bottom:15px;line-height:1.7}
+.mail-reader .rbody{font-size:14px;line-height:1.75;white-space:pre-wrap}
+
+/* ============ MI PC ============ */
+.pc-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px}
+.gauge-card{text-align:center}
+.gauge{position:relative;width:118px;height:118px;margin:6px auto}
+.gauge svg{transform:rotate(-90deg)}
+.gauge .gv{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.gauge .gv b{font-family:"IBM Plex Mono",monospace;font-size:23px}
+.gauge .gv small{color:var(--muted);font-size:10.5px;font-weight:700;letter-spacing:.08em}
+.spec-list{display:flex;flex-direction:column}
+.spec-list .sr{display:flex;justify-content:space-between;gap:14px;padding:10px 2px;border-bottom:1px solid var(--line);font-size:13.5px}
+.spec-list .sr:last-child{border-bottom:none}
+.spec-list .sr span{color:var(--muted)}
+.spec-list .sr b{font-weight:700;text-align:right;font-family:"IBM Plex Mono",monospace;font-size:12.5px;word-break:break-all}
+#cpuChart{width:100%;height:150px;display:block}
+
+/* ============ AJUSTES ============ */
+.set-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;align-items:start}
+.set-section{border:none;margin-bottom:6px}
+.set-section>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;padding:13px 16px;background:var(--panel);border:1px solid var(--line);border-radius:12px;font-weight:800;font-size:15px;user-select:none}
+.set-section>summary::-webkit-details-marker{display:none}
+.set-section>summary::after{content:'⌄';color:var(--muted);font-weight:800;transition:transform .2s}
+.set-section[open]>summary::after{transform:rotate(180deg)}
+.set-section>summary:hover{background:var(--panel2)}
+.set-section .set-grid{padding-top:14px}
+.set-grid.cols-1{grid-template-columns:1fr}
+.set-row{display:flex;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.set-row:last-child{border-bottom:none}
+.set-row .sb{flex:1;min-width:0}
+.set-row .sb b{font-size:14px;display:block}
+.set-row .sb span{color:var(--muted);font-size:12.5px;line-height:1.45;display:block;margin-top:2px}
+.model-row{display:flex;align-items:center;gap:12px;border:1px solid var(--line);border-radius:12px;padding:13px 15px;margin-top:10px;background:var(--panel2)}
+.model-row.sel{border-color:var(--accent);background:var(--accent-soft)}
+.model-row .mb{flex:1;min-width:0}
+.model-row b{font-size:14px}
+.model-row span{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+#loadLog{font-family:"IBM Plex Mono",monospace;font-size:12px;line-height:1.9;color:var(--muted);background:var(--bg2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin-top:12px;display:none;white-space:pre-wrap;max-height:190px;overflow-y:auto}
+#loadLog .ok{color:var(--ok)}
+
+/* ============ ISLA DINÁMICA ============ */
+#island{
+  position:fixed;top:14px;left:50%;transform:translateX(-50%);z-index:900;
+  background:rgba(10,16,30,.92);backdrop-filter:blur(14px);border:1px solid #2c4470;
+  border-radius:99px;padding:6px 7px;display:flex;align-items:center;gap:2px;
+  box-shadow:0 14px 40px rgba(0,0,0,.5);cursor:grab;user-select:none;touch-action:none;
+  transition:width .3s ease,border-radius .3s ease,padding .3s ease;
+  width:min(772px,calc(100vw - 16px));justify-content:center;
+}
+body.light #island{background:rgba(16,26,46,.94)}
+#island:active{cursor:grabbing}
+#island .grip{color:#5f7396;padding:0 3px;display:grid;place-items:center}
+#island .pulse-dot{width:8px;height:8px;border-radius:50%;background:var(--accent);margin:0 5px;animation:pulse 2.4s infinite;flex:none}
+#island .isl-btn{
+  width:37px;height:37px;min-height:37px;border-radius:50%;border:none;background:transparent;color:#9db1d1;
+  display:grid;place-items:center;position:relative;padding:0;
+}
+#island .isl-btn:hover{background:rgba(255,255,255,.09);color:#fff}
+#island .isl-btn.active{background:var(--accent);color:var(--accent-ink)}
+#island .isl-btn .bdg{position:absolute;top:2px;right:2px;background:var(--bad);color:#fff;font-size:9px;font-weight:800;border-radius:99px;min-width:16px;height:16px;display:grid;place-items:center;padding:0 4px}
+#island .isl-label{display:none;color:#e8eefb;font-weight:700;font-size:13.5px;padding:0 10px 0 2px;white-space:nowrap}
+#island.expanded{border-radius:26px;padding:6px 10px}
+#island.expanded .isl-btn{width:auto;height:37px;min-height:37px;border-radius:99px;padding:0 13px;display:flex;gap:7px;font-weight:700;font-size:13px}
+#island.expanded .isl-label{display:inline;padding:0}
+#island .sep{width:1px;height:22px;background:#2c4470;margin:0 4px;flex:none}
+#islandClock{font-family:"IBM Plex Mono",monospace;color:#cfe0ff;font-size:12.5px;padding:0 8px;display:none}
+#island.expanded #islandClock{display:block}
+#islandMini{display:none;align-items:center;gap:8px;color:#e8eefb;font-size:12.5px;font-weight:700;padding:0 8px;white-space:nowrap}
+#island.mini .isl-btn,#island.mini .sep,#island.mini #islandClock{display:none!important}
+#island.mini #islandMini{display:flex}
+/* Modo isla sola (#island): solo la píldora, fondo transparente */
+#islandClose{display:none}
+body.island-only{background:transparent}
+body.island-only #app,body.island-only #mobileBar,body.island-only #toast{display:none}
+body.island-only #island{top:6px}
+body.island-only #islandClose{display:grid}
+
+/* ============ DOCK FLOTANTE (isla externa) ============ */
+#dockRestore{display:none}
+#dockPanel{display:none}
+#dockRoot{display:contents}
+body:not(.island-only) #island{display:none}
+body.island-only #dockRestore{display:grid}
+body.island-only #islandPop{display:none}
+body.island-only #dockRoot{position:fixed;inset:0;display:flex;gap:6px;padding:4px;pointer-events:none}
+body.island-only #island{position:static;inset:auto;transform:none;width:auto;height:auto;max-width:none;min-width:0;margin:0;flex:none;justify-content:center;pointer-events:auto;transition:none;cursor:default;align-self:center}
+body.island-only #islandBtns{flex:none;justify-content:center}
+body.island-only #dockPanel{display:flex;flex-direction:column;position:static;transform:none;z-index:auto;background:var(--panel);border:1px solid var(--line2);border-radius:16px;box-shadow:var(--shadow);overflow:hidden;width:360px;max-width:calc(100vw - 20px);flex:1 1 auto;min-height:0;min-width:0;max-height:100%;pointer-events:auto}
+body.island-only #dockPanel[hidden]{display:none}
+body.island-only.dock-top #dockRoot{flex-direction:column;align-items:center;justify-content:flex-start}
+body.island-only.dock-bottom #dockRoot{flex-direction:column-reverse;align-items:center;justify-content:flex-start}
+body.island-only.dock-left #dockRoot{flex-direction:row;align-items:center;justify-content:flex-start}
+body.island-only.dock-right #dockRoot{flex-direction:row-reverse;align-items:center;justify-content:flex-start}
+body.island-only.dock-left #island,body.island-only.dock-right #island{flex-direction:column;border-radius:26px}
+body.island-only.dock-left #islandBtns,body.island-only.dock-right #islandBtns{flex-direction:column}
+body.island-only.dock-left #island .sep,body.island-only.dock-right #island .sep{width:22px;height:1px;margin:4px 0}
+body.island-only #island .pulse-dot{display:none}
+body.island-only #island.expanded .isl-btn{width:37px!important;height:37px!important;padding:0!important}
+body.island-only #island.expanded .isl-label{display:none!important}
+body.island-only #island.mini #islandBtns{display:flex!important}
+.dp-head{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;border-bottom:1px solid var(--line);background:var(--panel2)}
+.dp-head b{font-size:13.5px}
+.dp-body{padding:12px 14px;overflow-y:auto;flex:1;display:flex;flex-direction:column;gap:10px}
+.dp-row{display:flex;align-items:center;gap:8px;font-size:13px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.dp-row .grow{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dp-chat{display:flex;flex-direction:column;gap:8px;overflow-y:auto;max-height:300px}
+.dp-msg{font-size:12.5px;line-height:1.5;padding:8px 10px;border-radius:10px;max-width:90%;white-space:pre-wrap}
+.dp-msg.me{align-self:flex-end;background:var(--accent);color:var(--accent-ink)}
+.dp-msg.ai{align-self:flex-start;background:var(--panel2);border:1px solid var(--line)}
+.dp-form{display:flex;gap:8px}
+.dp-form input{flex:1}
+.dp-stat{display:flex;justify-content:space-between;gap:10px;font-size:13px;padding:6px 2px;border-bottom:1px solid var(--line)}
+.dp-stat b{font-family:'IBM Plex Mono',monospace}
+.dp-empty{color:var(--muted);font-size:12.5px;text-align:center;padding:10px}
+#dpTime{font-family:'IBM Plex Mono',monospace;font-size:38px;font-weight:600;text-align:center}
+.dp-actions{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+
+/* ============ MODAL / TOAST ============ */
+.modal-back{position:fixed;inset:0;background:rgba(4,8,18,.66);backdrop-filter:blur(4px);z-index:1000;display:none;place-items:center;padding:16px}
+.modal-back.open{display:grid}
+.modal{background:var(--panel);border:1px solid var(--line2);border-radius:18px;width:100%;max-width:560px;max-height:88dvh;overflow-y:auto;padding:24px;box-shadow:var(--shadow)}
+.modal h3{margin:0 0 6px;font-size:18px}
+.modal .hint{color:var(--muted);font-size:13px;line-height:1.55;margin-bottom:14px}
+.modal .mrow{display:flex;gap:10px;justify-content:flex-end;margin-top:18px;flex-wrap:wrap}
+.modal label.fl{display:block;font-size:12px;font-weight:800;letter-spacing:.06em;color:var(--muted);margin:13px 0 6px;text-transform:uppercase}
+#toast{
+  position:fixed;bottom:22px;left:50%;transform:translate(-50%,80px);z-index:1200;background:var(--panel3);
+  border:1px solid var(--accent);color:var(--text);border-radius:12px;padding:12px 18px;font-size:13.5px;font-weight:700;
+  box-shadow:var(--shadow);transition:transform .3s ease;display:flex;gap:9px;align-items:center;max-width:calc(100vw - 30px);
+}
+#toast.show{transform:translate(-50%,0)}
+#toast .ic{color:var(--accent)}
+#habitBanner{position:fixed;right:18px;bottom:18px;z-index:1100;display:flex;gap:14px;align-items:center;background:var(--panel);border:1px solid var(--accent);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow);max-width:min(520px,calc(100vw - 36px))}
+#habitBanner[hidden]{display:none}
+#habitBanner .hb-body{display:flex;flex-direction:column;gap:2px;font-size:13.5px;min-width:0}
+#habitBanner .hb-body b{color:var(--accent);font-size:10.5px;letter-spacing:.06em;text-transform:uppercase}
+#habitBanner .hb-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.manual-body{font-size:14px;line-height:1.75;color:var(--text)}
+.manual-body h4{margin:20px 0 6px;font-size:15px;color:var(--accent)}
+.manual-body h4:first-child{margin-top:0}
+.manual-body p,.manual-body li{color:var(--muted)}
+.manual-body b{color:var(--text)}
+.manual-body ol,.manual-body ul{padding-left:20px;margin:6px 0}
+.manual-body li{margin:4px 0}
+.manual-body code{font-family:"IBM Plex Mono",monospace;font-size:12px;background:var(--panel3);border-radius:5px;padding:1px 6px;color:var(--text)}
+
+/* ============ RESPONSIVE ============ */
+#mobileBar{display:none}
+@media (max-width:1080px){
+  .stat-grid{grid-template-columns:repeat(2,1fr)}
+  .mod-grid{grid-template-columns:repeat(2,1fr)}
+  .pc-grid{grid-template-columns:repeat(2,1fr)}
+  .focus-grid,.set-grid,.quick-row{grid-template-columns:1fr}
+}
+@media (max-width:760px){
+  #sidebar{display:none}
+  #topbar{padding:64px 16px 4px}
+  #viewWrap{padding:12px 14px 96px}
+  .mod-grid{grid-template-columns:1fr}
+  .form-grid{grid-template-columns:1fr}
+  .mail-grid{grid-template-columns:1fr}
+  .mail-folders{flex-direction:row;flex-wrap:wrap;border-right:none;border-bottom:1px solid var(--line)}
+  .folder{width:auto}
+  .chat-shell{height:calc(100dvh - 278px);min-height:330px}
+  .msg{max-width:94%}
+  .hero{padding:18px 20px 20px}
+  .hero h3{font-size:22px;margin:12px 0 8px}
+  .stat-grid{gap:10px;margin-top:12px}
+  .stat{padding:12px 15px}
+  .mod-grid{gap:10px;margin-top:12px}
+  .mod-card{padding:14px 15px}
+  #island{top:8px;padding:5px 6px;max-width:calc(100vw - 10px)}
+  #island .grip,#island .pulse-dot,#island .sep{display:none}
+  #island .isl-btn{width:34px;height:34px;min-height:34px}
+  #islandBtns{gap:1px!important}
+  #viewWrap{overflow-x:hidden}
+  .quick-row>*,.stat-grid>*,.mod-grid>*,.pc-grid>*,.focus-grid>*,.set-grid>*,.mail-grid>*{min-width:0}
+  .mini-item{min-width:0}
+  canvas,svg{max-width:100%}
+  #mobileBar{
+    display:flex;position:fixed;bottom:0;left:0;right:0;z-index:800;background:var(--bg2);
+    border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom));justify-content:space-around;
+  }
+  #mobileBar button{background:none;border:none;color:var(--muted);display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;font-weight:700;padding:6px 4px;min-width:44px;border-radius:9px}
+  #mobileBar button.active{color:var(--accent)}
+  .ring-wrap{width:210px;height:210px}
+  .ring-center .time{font-size:42px}
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <!-- ================= SIDEBAR ================= -->
+  <aside id="sidebar">
+    <div class="brand">
+      <div class="logo">T</div>
+      <div><h1>Troko Desk</h1><small>ASISTENTE LOCAL</small></div>
+    </div>
+    <div class="status-card">
+      <div class="row"><span class="dot"></span><span id="sideStatus">Sin modelo</span></div>
+      <p id="sideModel">Carga un modelo en Ajustes</p>
+    </div>
+    <div class="nav-label">MÓDULOS</div>
+    <nav id="mainNav"></nav>
+    <div class="side-foot">
+      <button class="nav-item" id="manualBtnSide"><svg class="ic" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Manual de uso</button>
+      <button class="nav-item" id="pipBtnSide"><svg class="ic" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="2"/><rect x="12" y="12" width="7" height="5" rx="1"/></svg>Isla flotante externa</button>
+      <button class="nav-item" id="quitBtnSide"><svg class="ic" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/></svg>Salir de Troko</button>
+      <div class="ver"><span>Troko Desk</span><span>v1.1.0</span></div>
+    </div>
+  </aside>
+
+  <!-- ================= MAIN ================= -->
+  <div id="main">
+    <header id="topbar">
+      <div class="titles"><h2 id="viewTitle">Inicio</h2><div class="sub" id="viewSub">Resumen de tu asistente local</div></div>
+      <div class="local-pill"><span class="dot"></span>100 % LOCAL</div>
+      <div id="clock">--:--</div>
+    </header>
+    <div id="viewWrap">
+
+      <!-- ========== INICIO ========== -->
+      <section class="view" id="view-inicio">
+        <div class="hero">
+          <span class="phase">VERSIÓN COMPLETA · TODOS LOS MÓDULOS ACTIVOS</span>
+          <h3>Tu asistente, en tu equipo.</h3>
+          <p>Troko Desk funciona íntegramente en local: tus conversaciones, tareas, hábitos y correo de práctica nunca salen de este dispositivo. Los ocho módulos están operativos, incluido el chat — ya sin las fallas de envío de la versión anterior.</p>
+        </div>
+        <div class="stat-grid">
+          <div class="stat"><div class="k">ESTADO DE LA IA</div><div class="v lime" id="stModel">Sin modelo</div></div>
+          <div class="stat"><div class="k">ENFOQUE HOY</div><div class="v lime" id="stFocusMins">0 min</div></div>
+          <div class="stat"><div class="k">PRIVACIDAD</div><div class="v">100 % offline</div></div>
+          <div class="stat"><div class="k">VERSIÓN</div><div class="v">v1.1.0</div></div>
+        </div>
+        <div class="mod-grid" id="modGrid"></div>
+        <div class="quick-row">
+          <div class="card">
+            <h3>Pendientes de hoy</h3>
+            <div class="hint">Tus próximas tareas sin completar. Márcalas desde aquí o entra al módulo.</div>
+            <div class="mini-list" id="homeTasks"></div>
+          </div>
+          <div class="card">
+            <h3>Hábitos de hoy</h3>
+            <div class="hint">Progreso del día: <b id="homeHabitPct" style="color:var(--accent)">0 %</b></div>
+            <div class="progress" style="margin-top:12px"><i id="homeHabitBar" style="width:0%"></i></div>
+            <div class="mini-list" id="homeHabits"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== CHAT ========== -->
+      <section class="view" id="view-chat">
+        <div class="chat-shell">
+          <div class="chat-head">
+            <div class="avatar">T</div>
+            <div><b>Troko · asistente local</b><small id="chatModelLine">Modelo local (GGUF) · responde en este equipo, sin internet</small></div>
+            <div class="sp"></div>
+            <select id="chatConvSel" style="max-width:220px" title="Conversación activa"></select>
+            <button class="btn small" id="chatNewBtn"><svg class="ic sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Nueva conversación</button>
+            <button class="btn small" id="chatArchiveBtn" title="Archivar la conversación actual">Archivar</button>
+            <button class="btn small ghost" id="chatExportBtn">Exportar .txt</button>
+          </div>
+          <div id="chatLog" aria-live="polite"></div>
+          <div class="suggest" id="chatSuggest"></div>
+          <form class="chat-input" id="chatForm">
+            <button type="button" class="icon-btn" id="micBtn" title="Dictar por voz"><svg class="ic" viewBox="0 0 24 24"><path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg></button>
+            <textarea id="chatText" rows="1" placeholder="Escribe un mensaje… (Enter para enviar, Mayús+Enter para salto de línea)"></textarea>
+            <button type="submit" id="sendBtn" title="Enviar"><svg class="ic lg" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg></button>
+          </form>
+        </div>
+      </section>
+
+      <!-- ========== TAREAS ========== -->
+      <section class="view" id="view-tareas">
+        <div class="card" style="margin-bottom:14px">
+          <h3>Nueva tarea</h3>
+          <div class="hint" style="margin-bottom:12px">Título, prioridad y etiqueta. También puedes pedirla en el chat: «crea una tarea: …».</div>
+          <form id="taskForm" class="form-grid">
+            <input type="text" id="taskTitle" placeholder="¿Qué hay que hacer?" required maxlength="120" />
+            <select id="taskPrio"><option value="alta">Prioridad alta</option><option value="media" selected>Prioridad media</option><option value="baja">Prioridad baja</option></select>
+            <input type="text" id="taskTag" placeholder="Etiqueta (ej. Escuela)" maxlength="24" />
+            <input type="text" id="taskDesc" class="full" placeholder="Descripción opcional" maxlength="240" />
+            <button class="btn primary full" type="submit" style="justify-content:center"><svg class="ic sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Agregar tarea</button>
+          </form>
+        </div>
+        <div class="toolbar">
+          <div class="grow" style="display:flex;gap:8px;flex-wrap:wrap" id="taskFilters">
+            <button class="chip on" data-f="todas">Todas</button>
+            <button class="chip" data-f="pendiente">Pendientes</button>
+            <button class="chip" data-f="en progreso">En progreso</button>
+            <button class="chip" data-f="completada">Completadas</button>
+          </div>
+          <span class="hint" id="taskCount" style="color:var(--muted);font-size:12.5px"></span>
+          <button class="btn small" id="clearDoneBtn">Borrar completadas</button>
+        </div>
+        <div class="task-list" id="taskList"></div>
+      </section>
+
+      <!-- ========== HÁBITOS ========== -->
+      <section class="view" id="view-habitos">
+        <div class="card" style="margin-bottom:14px">
+          <h3>Nuevo hábito</h3>
+          <div class="hint" style="margin-bottom:12px">Define la rutina, su meta diaria, cada cuánto avisar y en qué horario. Troko te avisa con una notificación del sistema y un aviso dentro de la app.</div>
+          <form id="habitForm" class="form-grid">
+            <input type="text" id="habitName" placeholder="Nombre (ej. Beber agua)" required maxlength="60" />
+            <input type="time" id="habitTime" value="21:00" title="Hora de recordatorio" />
+            <select id="habitColor">
+              <option value="lime">Verde lima</option><option value="blue">Azul</option>
+              <option value="amber">Ámbar</option><option value="pink">Rosa</option>
+            </select>
+            <input type="number" id="habitMeta" min="1" value="1" placeholder="Meta diaria" title="Meta diaria (ej. 8)" />
+            <input type="text" id="habitUnit" placeholder="Unidad (ej. vasos)" maxlength="16" />
+            <input type="number" id="habitEvery" min="0" value="0" placeholder="Aviso cada (min)" title="Intervalo de aviso en minutos (0 = solo a la hora)" />
+            <input type="time" id="habitFrom" title="Inicio del horario activo" />
+            <input type="time" id="habitTo" title="Fin del horario activo" />
+            <button class="btn primary full" type="submit" style="justify-content:center"><svg class="ic sm" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Agregar hábito</button>
+          </form>
+        </div>
+        <div class="toolbar"><span style="color:var(--muted);font-size:13px" id="habitSummary"></span></div>
+        <div class="habit-list" id="habitList"></div>
+      </section>
+
+      <!-- ========== ENFOQUE ========== -->
+      <section class="view" id="view-enfoque">
+        <div class="focus-grid">
+          <div class="card timer-card">
+            <h3 id="focusPhase">Sesión de enfoque</h3>
+            <div class="hint">Técnica Pomodoro: concentra, descansa, repite.</div>
+            <div class="ring-wrap">
+              <svg width="250" height="250" viewBox="0 0 250 250">
+                <circle class="ring-bg" cx="125" cy="125" r="112" fill="none" stroke-width="11"/>
+                <circle class="ring-fg" id="ringFg" cx="125" cy="125" r="112" fill="none" stroke-width="11" stroke-dasharray="703.7" stroke-dashoffset="0"/>
+              </svg>
+              <div class="ring-center"><div class="time" id="focusTime">25:00</div><div class="lbl" id="focusState">Listo</div></div>
+            </div>
+            <div class="mode-row" id="focusModes">
+              <button class="chip on" data-min="25" data-kind="enfoque">Enfoque · 25 min</button>
+              <button class="chip" data-min="5" data-kind="descanso">Descanso · 5 min</button>
+              <button class="chip" data-min="15" data-kind="descanso">Descanso largo · 15 min</button>
+              <button class="chip" data-min="50" data-kind="enfoque">Profundo · 50 min</button>
+            </div>
+            <div style="display:flex;gap:8px;justify-content:center;align-items:center;margin-bottom:16px">
+              <label style="font-size:12.5px;color:var(--muted);font-weight:700">Minutos personalizados</label>
+              <input type="number" id="customMin" min="1" max="240" value="30" style="width:84px" />
+              <button class="btn small" id="customMinBtn">Usar</button>
+            </div>
+            <div class="timer-btns">
+              <button class="btn primary" id="focusStart"><svg class="ic sm" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3" fill="currentColor" stroke="none"/></svg><span>Iniciar</span></button>
+              <button class="btn" id="focusReset"><svg class="ic sm" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>Reiniciar</button>
+            </div>
+          </div>
+          <div>
+            <div class="stat-grid" style="grid-template-columns:1fr 1fr;margin-top:0">
+              <div class="stat"><div class="k">SESIONES HOY</div><div class="v" id="focusToday">0</div></div>
+              <div class="stat"><div class="k">MINUTOS ENFOCADOS</div><div class="v lime" id="focusMins">0</div></div>
+            </div>
+            <div class="card" style="margin-top:14px">
+              <h3>Historial de sesiones</h3>
+              <div class="hint">Cada sesión terminada se registra aquí automáticamente.</div>
+              <div class="session-log" id="sessionLog"></div>
+            </div>
+            <div class="card" style="margin-top:14px">
+              <h3>Vincula una tarea</h3>
+              <div class="hint" style="margin-bottom:10px">Elige en qué trabajarás durante la sesión; al terminar podrás marcarla.</div>
+              <select id="focusTaskSel"><option value="">Sin tarea vinculada</option></select>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== CORREO ========== -->
+      <section class="view" id="view-correo">
+        <div class="mail-grid">
+          <div class="mail-folders" id="mailFolders"></div>
+          <div class="mail-main" id="mailMain">
+            <div class="mail-tools">
+              <button class="btn primary small" id="composeBtn"><svg class="ic sm" viewBox="0 0 24 24"><path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/></svg>Redactar</button>
+              <span class="tag amber" title="Los correos de ejemplo son locales; sincroniza tu cuenta para traer los reales">Local</span>
+              <select id="mailAccountSel" title="Cuenta activa" aria-label="Cuenta activa" style="max-width:250px"></select>
+              <button class="btn small" id="addAccountBtn">+ Agregar cuenta</button>
+              <button class="btn small" id="editAccountBtn">Configurar</button>
+              <button class="btn small" id="syncMailBtn">Sincronizar</button>
+              <button class="btn small" id="testMailBtn">Probar</button>
+              <input type="text" id="mailSearch" placeholder="Buscar en el correo…" style="flex:1;min-width:140px" />
+              <button class="btn small" id="markAllBtn">Marcar todo leído</button>
+            </div>
+            <div class="mail-list" id="mailList"></div>
+          </div>
+          <div class="mail-main" id="mailReader" style="display:none"></div>
+        </div>
+        <p style="color:var(--muted);font-size:12.5px;margin-top:12px;line-height:1.6">Bandeja local: agrega tus cuentas con «Agregar cuenta», cambia entre ellas con el selector y redacta desde la cuenta activa; «enviar» guarda el correo en Enviados de esa cuenta. Todo se guarda en este equipo.</p>
+      </section>
+
+      <!-- ========== MI PC ========== -->
+      <section class="view" id="view-mipc">
+        <div class="pc-grid">
+          <div class="card gauge-card"><h3>CPU</h3><div class="gauge"><svg width="118" height="118" viewBox="0 0 118 118"><circle class="ring-bg" cx="59" cy="59" r="50" fill="none" stroke-width="10"/><circle class="ring-fg" id="gCpu" cx="59" cy="59" r="50" fill="none" stroke-width="10" stroke-dasharray="314.2" stroke-dashoffset="314"/></svg><div class="gv"><div><b id="vCpu">0%</b><br/><small>USO</small></div></div></div><div class="hint" id="cpuCores">— núcleos</div></div>
+          <div class="card gauge-card"><h3>Memoria</h3><div class="gauge"><svg width="118" height="118" viewBox="0 0 118 118"><circle class="ring-bg" cx="59" cy="59" r="50" fill="none" stroke-width="10"/><circle class="ring-fg" id="gRam" cx="59" cy="59" r="50" fill="none" stroke-width="10" stroke-dasharray="314.2" stroke-dashoffset="314" style="stroke:var(--info)"/></svg><div class="gv"><div><b id="vRam">—</b><br/><small>JS / DISPOSITIVO</small></div></div></div><div class="hint" id="ramDetail">—</div></div>
+          <div class="card gauge-card"><h3>Almacenamiento</h3><div class="gauge"><svg width="118" height="118" viewBox="0 0 118 118"><circle class="ring-bg" cx="59" cy="59" r="50" fill="none" stroke-width="10"/><circle class="ring-fg" id="gDisk" cx="59" cy="59" r="50" fill="none" stroke-width="10" stroke-dasharray="314.2" stroke-dashoffset="314" style="stroke:var(--warn)"/></svg><div class="gv"><div><b id="vDisk">—</b><br/><small>CUOTA WEB</small></div></div></div><div class="hint" id="diskDetail">—</div></div>
+          <div class="card gauge-card"><h3>Batería</h3><div class="gauge"><svg width="118" height="118" viewBox="0 0 118 118"><circle class="ring-bg" cx="59" cy="59" r="50" fill="none" stroke-width="10"/><circle class="ring-fg" id="gBat" cx="59" cy="59" r="50" fill="none" stroke-width="10" stroke-dasharray="314.2" stroke-dashoffset="314" style="stroke:var(--ok)"/></svg><div class="gv"><div><b id="vBat">—</b><br/><small id="batState">NIVEL</small></div></div></div><div class="hint" id="batDetail">Si el navegador lo expone</div></div>
+        </div>
+        <div class="quick-row">
+          <div class="card">
+            <h3>Actividad de CPU</h3>
+            <div class="hint" style="margin-bottom:10px">En escritorio se muestrea la carga real del procesador con <code style="font-family:'IBM Plex Mono',monospace">sysinfo</code>. En navegador es una estimación: el navegador no expone la carga real.</div>
+            <canvas id="cpuChart" width="640" height="150"></canvas>
+          </div>
+          <div class="card">
+            <h3>Equipo detectado</h3>
+            <div class="spec-list" id="specList"></div>
+            <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+              <button class="btn small" id="openTaskmgrBtn">Administrador de tareas</button>
+              <button class="btn small" id="copyPcReportBtn">Copiar informe</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ========== AJUSTES ========== -->
+      <section class="view" id="view-ajustes">
+        <details class="set-section" id="set-ia" open>
+          <summary>IA y modelos</summary>
+          <div class="set-grid cols-1">
+            <div class="card">
+              <h3>Modelo de IA local (GGUF)</h3>
+              <div class="hint">Elige el modelo activo del chat. Al cargar se verifica su integridad (SHA-256) y se ejecuta en tu equipo con Candle (GGUF, Qwen2/Llama). Necesita el <b>tokenizer.json</b> junto al modelo.</div>
+              <div class="hint" id="modelDirHint" style="margin-top:6px;font-family:'IBM Plex Mono',monospace;font-size:11.5px">Carpeta de modelos: —</div>
+              <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:10px">
+                <input type="text" id="modelUrl" placeholder="URL del modelo .gguf (https://…)" style="flex:1;min-width:180px" />
+                <button class="btn primary" id="downloadModelBtn">Descargar</button>
+              </div>
+              <div class="hint" id="downloadLog" style="display:none;margin-top:8px;font-family:'IBM Plex Mono',monospace;font-size:11.5px"></div>
+              <button class="btn small" id="checkModelsBtn" style="margin-top:8px">Comprobar integridad</button>
+              <div style="display:flex;gap:9px;flex-wrap:wrap;margin-top:8px">
+                <input type="text" id="catalogUrl" placeholder="URL o ruta del catálogo de modelos (JSON)" style="flex:1;min-width:180px" />
+                <button class="btn small" id="checkUpdatesBtn">Buscar actualizaciones</button>
+              </div>
+              <div id="modelList"></div>
+              <div id="loadLog"></div>
+            </div>
+          </div>
+        </details>
+
+        <details class="set-section" id="set-apariencia">
+          <summary>Apariencia y avisos</summary>
+          <div class="set-grid">
+            <div class="card">
+              <h3>Apariencia</h3>
+              <div class="set-row"><div class="sb"><b>Tema claro</b><span>Por defecto Troko usa el tema oscuro de tu foto de referencia.</span></div><label class="switch"><input type="checkbox" id="setTheme" /><span class="tr"></span></label></div>
+              <div class="set-row"><div class="sb"><b>Isla dinámica expandida</b><span>Muestra el nombre de cada módulo dentro de la isla.</span></div><label class="switch"><input type="checkbox" id="setIsland" /><span class="tr"></span></label></div>
+              <div class="set-row"><div class="sb"><b>Temperatura del modelo</b><span id="tempVal">0.7 · equilibrada</span></div><input type="range" id="setTemp" min="0" max="1.5" step="0.1" value="0.7" style="width:130px" /></div>
+            </div>
+            <div class="card">
+              <h3>Enfoque y avisos</h3>
+              <div class="set-row"><div class="sb"><b>Sonido al terminar enfoque</b><span>Aviso sonoro cuando acaba el temporizador.</span></div><label class="switch"><input type="checkbox" id="setSound" checked /><span class="tr"></span></label></div>
+              <div class="set-row"><div class="sb"><b>Respuestas por voz (TTS)</b><span>El asistente lee sus respuestas en voz alta.</span></div><label class="switch"><input type="checkbox" id="setTTS" /><span class="tr"></span></label></div>
+            </div>
+          </div>
+        </details>
+
+        <details class="set-section" id="set-sistema">
+          <summary>Sistema y voz</summary>
+          <div class="set-grid cols-1">
+            <div class="card">
+              <h3>Sistema y voz</h3>
+              <div class="set-row"><div class="sb"><b>Iniciar con el sistema</b><span>Abre Troko Desk al encender el equipo.</span></div><label class="switch"><input type="checkbox" id="setAutostart" /><span class="tr"></span></label></div>
+              <div class="set-row"><div class="sb"><b>Micrófono</b><span>Dispositivo de entrada para el dictado.</span></div><select id="voiceDeviceSel" style="max-width:240px"></select></div>
+              <div class="set-row"><div class="sb"><b>Idioma del dictado</b><span>Idioma que espera el reconocimiento local.</span></div><select id="voiceLangSel" style="max-width:160px"><option value="es">Español</option><option value="en">Inglés</option></select></div>
+              <div class="set-row"><div class="sb"><b>Carpetas</b><span>Modelos y datos de la aplicación.</span></div><button class="btn small" id="openModelsBtn">Abrir modelos</button><button class="btn small" id="openDataBtn">Abrir datos</button></div>
+            </div>
+          </div>
+        </details>
+
+        <details class="set-section" id="set-privacidad">
+          <summary>Privacidad</summary>
+          <div class="set-grid cols-1">
+            <div class="card">
+              <h3>Privacidad</h3>
+              <div class="set-row"><div class="sb"><b>Bloqueo con PIN</b><span>Protege la app al abrirla. Déjalo vacío para no usarlo.</span></div><input type="password" id="pinInput" placeholder="PIN (4+ caracteres)" style="max-width:150px" /><button class="btn small" id="pinSaveBtn">Guardar</button><button class="btn small danger" id="pinRemoveBtn">Quitar</button></div>
+            </div>
+          </div>
+        </details>
+
+        <details class="set-section" id="set-datos">
+          <summary>Datos</summary>
+          <div class="set-grid">
+            <div class="card">
+              <h3>Respaldo de datos</h3>
+              <div class="hint" style="margin-bottom:12px">Todo Troko Desk (tareas, hábitos, enfoque, chat, correos y ajustes) se guarda automáticamente en este equipo. Exporta una copia en JSON o restaura una anterior.</div>
+              <div style="display:flex;gap:9px;flex-wrap:wrap">
+                <button class="btn primary" id="exportBtn"><svg class="ic sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Exportar respaldo (JSON)</button>
+                <button class="btn" id="importBtn"><svg class="ic sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/></svg>Importar respaldo</button>
+                <input type="file" id="importFile" accept=".json,application/json" hidden />
+              </div>
+            </div>
+            <div class="card">
+              <h3>Datos de demostración</h3>
+              <div class="hint" style="margin-bottom:12px">Vuelve a las tareas, hábitos y correos iniciales.</div>
+              <button class="btn danger small" id="resetBtn">Restablecer</button>
+            </div>
+          </div>
+        </details>
+
+        <details class="set-section" id="set-ayuda">
+          <summary>Ayuda</summary>
+          <div class="set-grid cols-1">
+            <div class="card">
+              <h3>Proyecto y manual</h3>
+              <div class="hint" style="margin-bottom:12px">Descarga el paquete del proyecto y la guía paso a paso para hacerlo funcionar fuera de esta página.</div>
+              <div style="display:flex;gap:9px;flex-wrap:wrap">
+                <button class="btn primary" id="dlZipBtn"><svg class="ic sm" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/></svg>Descargar proyecto (.zip)</button>
+                <button class="btn" id="dlManualBtn"><svg class="ic sm" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>Manual (.md)</button>
+                <button class="btn" id="openManualBtn2">Leer el manual</button>
+              </div>
+            </div>
+          </div>
+        </details>
+      </section>
+
+    </div>
+  </div>
+</div>
+
+<!-- ================= ISLA DINÁMICA ================= -->
+<div id="dockRoot"><div id="island" data-tauri-drag-region role="navigation" aria-label="Isla dinámica de Troko Desk" title="Arrástrame · clic en un icono para saltar al módulo">
+  <span class="grip" data-tauri-drag-region><svg class="ic sm" viewBox="0 0 24 24"><circle cx="9" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="6" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="12" r="1.4" fill="currentColor" stroke="none"/><circle cx="9" cy="18" r="1.4" fill="currentColor" stroke="none"/><circle cx="15" cy="18" r="1.4" fill="currentColor" stroke="none"/></svg></span>
+  <span class="pulse-dot"></span>
+  <div id="islandBtns" style="display:flex;align-items:center;gap:2px"></div>
+  <span class="sep"></span>
+  <span id="islandClock">--:--</span>
+  <button class="isl-btn" id="islandPop" title="Sacar la isla fuera de la ventana (siempre visible)"><svg class="ic" viewBox="0 0 24 24"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M21 14v5a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5"/></svg></button>
+  <button class="isl-btn" id="dockRestore" title="Abrir Troko Desk"><svg class="ic" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/></svg></button>
+  <button class="isl-btn" id="islandClose" title="Cerrar la isla"><svg class="ic" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+  <div id="islandMini"><span id="islandMiniTxt">Troko Desk</span><button class="isl-btn" id="islandExpand" title="Expandir isla"><svg class="ic" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg></button></div>
+</div>
+<div id="dockPanel" hidden></div>
+</div>
+
+<!-- ================= MOBILE BAR ================= -->
+<div id="mobileBar"></div>
+
+<!-- ================= MODALS ================= -->
+<div class="modal-back" id="composeModal">
+  <div class="modal">
+    <h3 id="composeTitle">Nuevo correo</h3>
+    <div class="hint">Se guardará en Enviados (o en Borradores si lo guardas como borrador).</div>
+    <div class="hint" id="composeFrom" style="margin-bottom:0"></div>
+    <label class="fl" for="cTo">Para</label><input type="email" id="cTo" placeholder="nombre@ejemplo.com" />
+    <label class="fl" for="cSubj">Asunto</label><input type="text" id="cSubj" placeholder="Asunto del mensaje" />
+    <label class="fl" for="cBody">Mensaje</label><textarea id="cBody" rows="7" placeholder="Escribe tu mensaje…"></textarea>
+    <div class="mrow">
+      <button class="btn ghost" data-close>Cerrar</button>
+      <button class="btn" id="draftBtn">Guardar borrador</button>
+      <button class="btn primary" id="sendMailBtn"><svg class="ic sm" viewBox="0 0 24 24"><path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/></svg>Enviar</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-back" id="accountModal">
+  <div class="modal">
+    <h3 id="accountTitle">Agregar cuenta de correo</h3>
+    <div class="hint">La cuenta y sus servidores se guardan en este equipo. La contraseña se guarda en el llavero seguro del sistema, nunca en la base de datos.</div>
+    <label class="fl" for="accName">Nombre</label><input type="text" id="accName" placeholder="Ej. Angel Lara" />
+    <label class="fl" for="accEmail">Dirección de correo</label><input type="email" id="accEmail" placeholder="nombre@ejemplo.com" />
+    <div style="display:flex;gap:10px">
+      <div style="flex:1"><label class="fl" for="accImapHost">Servidor IMAP</label><input type="text" id="accImapHost" placeholder="imap.gmail.com" /></div>
+      <div style="width:110px"><label class="fl" for="accImapPort">Puerto</label><input type="number" id="accImapPort" value="993" /></div>
+    </div>
+    <div style="display:flex;gap:10px">
+      <div style="flex:1"><label class="fl" for="accSmtpHost">Servidor SMTP</label><input type="text" id="accSmtpHost" placeholder="smtp.gmail.com" /></div>
+      <div style="width:110px"><label class="fl" for="accSmtpPort">Puerto</label><input type="number" id="accSmtpPort" value="587" /></div>
+    </div>
+    <label class="fl" for="accUser">Usuario (correo)</label><input type="text" id="accUser" placeholder="nombre@gmail.com" />
+    <label class="fl" for="accPass">Contraseña de aplicación</label><input type="password" id="accPass" placeholder="Deja vacío para conservar la actual" />
+    <div class="hint" style="margin-top:8px">Gmail requiere verificación en 2 pasos y una <b>contraseña de aplicación</b> de 16 caracteres (no tu contraseña normal).</div>
+    <div class="mrow">
+      <button class="btn ghost" data-close>Cancelar</button>
+      <button class="btn primary" id="saveAccountBtn">Guardar cuenta</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal-back" id="manualModal">
+  <div class="modal" style="max-width:680px">
+    <h3>Manual de Troko Desk</h3>
+    <div class="hint">Cómo hacer funcionar el proyecto completo, módulo por módulo.</div>
+    <div class="manual-body" id="manualBody"></div>
+    <div class="mrow">
+      <button class="btn" id="dlManualBtn2">Descargar .md</button>
+      <button class="btn primary" data-close>Entendido</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"><svg class="ic" viewBox="0 0 24 24"><path d="M22 11.1V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/></svg><span id="toastTxt"></span></div>
+
+<div id="habitBanner" hidden>
+  <div class="hb-body"><b>Recordatorio de hábito</b><span id="hbText"></span></div>
+  <div class="hb-actions">
+    <button class="btn small primary" id="hbAdd">+1</button>
+    <button class="btn small" id="hbSnooze">Posponer 15 min</button>
+    <button class="icon-btn" id="hbClose" title="Cerrar">✕</button>
+  </div>
+</div>
+
+<div class="modal-back" id="pinModal">
+  <div class="modal" style="max-width:380px">
+    <h3>Troko Desk bloqueado</h3>
+    <div class="hint">Escribe tu PIN para entrar.</div>
+    <input type="password" id="pinUnlockInput" placeholder="PIN" />
+    <div class="mrow"><button class="btn primary" id="pinUnlockBtn">Desbloquear</button></div>
+  </div>
+</div>
+
+<div class="modal-back" id="gateModal">
+  <div class="modal" style="max-width:640px">
+    <h3 id="gateTitle">Antes de empezar</h3>
+    <div class="hint" id="gateIntro"></div>
+    <div id="gateBody" class="manual-body" style="max-height:240px;overflow:auto;margin-top:10px"></div>
+    <div id="gateLicense" style="display:none">
+      <label class="fl" for="licenseInput">Clave de licencia</label>
+      <input type="text" id="licenseInput" placeholder="Pega tu clave de licencia" />
+    </div>
+    <div class="mrow"><button class="btn primary" id="gateAccept">Continuar</button></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+/* ================================================================
+   TROKO DESK v1.1.0 — app completa en una sola página.
+   El estado vive en memoria (S). En la app de escritorio se guarda en
+   SQLite mediante el núcleo Rust; en un navegador plano usa
+   localStorage como respaldo. Nada se envía a ningún servidor.
+   ================================================================ */
+const $ = s => document.querySelector(s);
+const $$ = s => Array.from(document.querySelectorAll(s));
+const ICONS = {
+  inicio:'<path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 22V12h6v10"/>',
+  chat:'<path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>',
+  tareas:'<path d="M9 6h11"/><path d="M9 12h11"/><path d="M9 18h11"/><path d="m3 6 1.5 1.5L7 5"/><path d="m3 12 1.5 1.5L7 11"/><path d="m3 18 1.5 1.5L7 17"/>',
+  habitos:'<path d="M12 22c5-2.5 8-6.6 8-12V5.5L12 2 4 5.5V10c0 5.4 3 9.5 8 12z"/><path d="m9 11.5 2 2 4-4.5"/>',
+  enfoque:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2.5"/><path d="M9 2h6"/>',
+  correo:'<rect x="2" y="4" width="20" height="16" rx="2"/><path d="m22 7-10 6L2 7"/>',
+  mipc:'<rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/>',
+  ajustes:'<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>'
+};
+const MODULES = [
+  {id:'inicio', name:'Inicio', sub:'Resumen de tu asistente local', desc:'Panel general y accesos rápidos.'},
+  {id:'chat', name:'Chat', sub:'Conversación local con el modelo GGUF', desc:'Conversación local con el modelo GGUF.'},
+  {id:'tareas', name:'Tareas', sub:'Organiza y completa pendientes', desc:'Organiza y completa pendientes.'},
+  {id:'habitos', name:'Hábitos', sub:'Rutinas, rachas y recordatorios', desc:'Registra rutinas y su seguimiento.'},
+  {id:'enfoque', name:'Enfoque', sub:'Sesiones de concentración y pomodoro', desc:'Sesiones de concentración y pomodoro.'},
+  {id:'correo', name:'Correo', sub:'Bandeja local y borradores', desc:'Bandeja local y borradores.'},
+  {id:'mipc', name:'Mi PC', sub:'Estado del equipo en tiempo real', desc:'Estado del hardware en tiempo real.'},
+  {id:'ajustes', name:'Ajustes', sub:'Modelos, voz y preferencias', desc:'Modelos, voz y preferencias.'}
+];
+const icon = (id, cls) => '<svg class="ic '+(cls||'')+'" viewBox="0 0 24 24">'+ICONS[id]+'</svg>';
+
+/* ---------------- ESTADO ---------------- */
+let uid = 100;
+const nextId = () => ++uid;
+const todayKey = () => { const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const dayKeyOffset = n => { const d=new Date(); d.setDate(d.getDate()+n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+
+function seedState(){
+  return {
+    view:'inicio',
+    model:'Qwen2.5-3B-Instruct',
+    settings:{light:false, islandExpanded:false, sound:true, tts:false, temp:0.7, userName:''},
+    tasks:[
+      {id:1, title:'Entregar investigación de Unidad 4', desc:'Documento de Fundamentos de Ingeniería de Software con diagramas UML.', prio:'alta', tag:'Escuela', state:'en progreso'},
+      {id:2, title:'Repasar el modelo de casos de uso', desc:'Revisar actores y relaciones include/extend antes del examen.', prio:'media', tag:'Escuela', state:'pendiente'},
+      {id:3, title:'Probar la isla dinámica fuera de la ventana', desc:'Verificar que la isla flotante siga visible con la app minimizada.', prio:'media', tag:'Troko Desk', state:'pendiente'},
+      {id:4, title:'Configurar el modelo GGUF en Ajustes', desc:'', prio:'baja', tag:'Troko Desk', state:'completada'}
+    ],
+    taskFilter:'todas',
+    habits:[
+      {id:1, name:'Leer 20 minutos', time:'21:00', color:'lime', days:{[dayKeyOffset(-2)]:1,[dayKeyOffset(-1)]:1,[todayKey()]:0}},
+      {id:2, name:'Ejercicio en casa', time:'07:30', color:'blue', days:{[dayKeyOffset(-3)]:1,[dayKeyOffset(-2)]:1,[dayKeyOffset(-1)]:0,[todayKey()]:0}},
+      {id:3, name:'Estudiar inglés', time:'18:00', color:'amber', days:{[dayKeyOffset(-1)]:1,[todayKey()]:1}}
+    ],
+    focus:{total:25*60, left:25*60, running:false, kind:'enfoque', timer:null, sessions:[]},
+    mailFolder:'recibidos',
+    mailOpen:null,
+    accounts:[{id:1, name:'Angel Lara', email:'angellarabartolome@gmail.com'}],
+    activeAccount:1,
+    mails:[
+      {id:1, folder:'recibidos', from:'Fabiola Calderón', email:'fcalderon@itsch.edu.mx', color:'#f59e0b', subj:'Revisión de la investigación — Unidad 4', body:'Hola, Angel:\n\nYa revisé tu investigación de la Unidad 4. El modelo de dominio está bien planteado y los diagramas de casos de uso son claros. Solo te pido ajustar la redacción del apartado 4.3 (modelo de requisitos) y volver a subirlo antes del viernes.\n\nSaludos,\nMtra. Fabiola Calderón Gómez', when:'09:12', read:false, star:true},
+      {id:2, folder:'recibidos', from:'Said Guerra Escudero', email:'sguerra@itsch.edu.mx', color:'#60a5fa', subj:'Actividad: diseño de microinteracción de ícono', body:'Equipo:\n\nRecuerden que la actividad de microinteracción vale 10 puntos. El archivo final debe abrirse en su laptop y mostrar la funcionalidad (hover con animación de llenado). Revisen la rúbrica en la plataforma.\n\nSaid Jair Guerra Escudero', when:'08:47', read:false, star:false},
+      {id:3, folder:'recibidos', from:'Biblioteca ITSCH', email:'biblioteca@itsch.edu.mx', color:'#4ade80', subj:'Tu préstamo vence mañana', body:'Hola, Angel:\n\nEl libro «Ingeniería de Software» de Roger Pressman vence mañana. Puedes renovarlo en línea o devolverlo en el mostrador de la biblioteca.\n\nBiblioteca ITSCH', when:'Ayer', read:true, star:false},
+      {id:4, folder:'recibidos', from:'GitHub', email:'noreply@github.com', color:'#a78bfa', subj:'[troko-desk] La rama main se actualizó', body:'Se fusionó la rama fix/chat-envio en main.\n\nCambios: se corrigió el envío de mensajes con Enter, se agregó el indicador de escritura y la exportación de la conversación.', when:'Ayer', read:true, star:false},
+      {id:5, folder:'borradores', from:'Yo', email:'borrador', color:'#93a5c4', subj:'Borrador: dudas de la Unidad 4', body:'Profe, tengo una duda sobre la diferencia entre el modelo de dominio y el de requisitos…', when:'Lun', read:true, star:false},
+      {id:6, folder:'enviados', from:'Yo', email:'para: fcalderon@itsch.edu.mx', color:'#93a5c4', subj:'Entrega: Investigación Unidad 4', body:'Buenas tardes, profesora:\n\nLe envío la investigación de la Unidad 4 de Fundamentos de Ingeniería de Software.\n\nQuedo atento a sus comentarios.\nAngel Lara', when:'Lun', read:true, star:false}
+    ],
+    chat:[]
+  };
+}
+let S = seedState();
+
+/* ---------------- PERSISTENCIA ----------------
+   Los datos de dominio (tareas, hábitos, enfoque, chat, correo) se
+   guardan con comandos Rust en SQLite. Aquí solo se persiste el
+   estado de interfaz (vista, filtros, ajustes, temporizador).
+   En un navegador plano se usa localStorage con el estado completo. */
+const STORE_KEY = 'troko-desk-state-v1';
+const ISLAND_CONTEXT = location.hash === '#island';
+function snapshot(){
+  const F = S.focus;
+  return {
+    v:1, uid:uid, view:S.view, model:S.model, settings:S.settings,
+    tasks:S.tasks, taskFilter:S.taskFilter, habits:S.habits,
+    focus:{total:F.total, left:F.left, kind:F.kind, sessions:F.sessions},
+    mailFolder:S.mailFolder, mailOpen:S.mailOpen, accounts:S.accounts, activeAccount:S.activeAccount, mails:S.mails, chat:S.chat
+  };
+}
+function uiSnapshot(){
+  const F = S.focus;
+  return {
+    v:1, uid:uid, view:S.view, model:S.model, settings:S.settings, taskFilter:S.taskFilter,
+    focus:{total:F.total, left:F.left, kind:F.kind},
+    mailFolder:S.mailFolder, mailOpen:S.mailOpen, activeAccount:S.activeAccount
+  };
+}
+function persistPayload(){ return window.__TAURI__ ? uiSnapshot() : snapshot(); }
+let saveChain = Promise.resolve();
+function queueSave(fn){
+  saveChain = saveChain.then(fn).catch(e => console.error('No se pudo guardar el estado', e));
+}
+function savePayload(d){
+  if(window.__TAURI__) queueSave(() => window.__TAURI__.core.invoke('ui_state_save', {payload:d}));
+  else queueSave(() => { localStorage.setItem(STORE_KEY, JSON.stringify(d)); return Promise.resolve(); });
+}
+function persist(){
+  if(ISLAND_CONTEXT) return;
+  let d;
+  try{ d = persistPayload(); }catch(e){ return; }
+  lastSavedJSON = JSON.stringify(d);
+  savePayload(d);
+}
+async function seedDatabase(){
+  if(!window.__TAURI__) return;
+  await window.__TAURI__.core.invoke('state_seed', {payload:snapshot()});
+}
+function applyStored(d){
+  try{
+    if(!d || d.v!==1 || !Array.isArray(d.tasks) || !Array.isArray(d.mails)) return false;
+    const base = seedState();
+    S = Object.assign(base, d);
+    S.settings = Object.assign(base.settings, d.settings||{});
+    S.focus = Object.assign(base.focus, d.focus||{}, {running:false, timer:null});
+    if(!Array.isArray(S.habits)) S.habits = [];
+    if(!Array.isArray(S.chat)) S.chat = [];
+    if(!Array.isArray(S.accounts) || !S.accounts.length) S.accounts = base.accounts;
+    if(!S.accounts.some(a => a.id===S.activeAccount)) S.activeAccount = S.accounts[0].id;
+    if(!Array.isArray(S.focus.sessions)) S.focus.sessions = [];
+    const ids = S.tasks.concat(S.habits, S.mails).map(x => x.id||0);
+    uid = Math.max(100, d.uid||0, ids.length ? Math.max.apply(null, ids) : 0);
+    return true;
+  }catch(e){ return false; }
+}
+async function storeLoad(){
+  if(window.__TAURI__){
+    try{
+      const d = await window.__TAURI__.core.invoke('state_load');
+      if(d) return d;
+    }catch(e){ console.error('No se pudo cargar el estado', e); return null; }
+  }
+  try{ const raw = localStorage.getItem(STORE_KEY); return raw ? JSON.parse(raw) : null; }catch(e){ return null; }
+}
+let HAD_STORED = false;
+let reloading = false;
+async function reloadFromDb(){
+  if(reloading) return;
+  reloading = true;
+  try{
+    const d = await storeLoad();
+    if(d && Array.isArray(d.tasks)){
+      S.tasks = d.tasks;
+      if(Array.isArray(d.habits)) S.habits = d.habits;
+      if(Array.isArray(d.accounts)) S.accounts = d.accounts;
+      if(Array.isArray(d.mails)) S.mails = d.mails;
+      if(Array.isArray(d.chat)){
+        S.chat = d.chat;
+        $('#chatLog').innerHTML = '';
+        bootChat();
+      }
+      renderHome(); renderTasks(); renderHabits(); renderMail(); buildNav();
+    }
+  }catch(e){ console.error('recargar estado', e); }
+  reloading = false;
+}
+/* Guardado en cada cambio: revisa si el estado cambió y lo persiste;
+   también guarda al cerrar o recargar la página. */
+let lastSavedJSON = '';
+setInterval(() => {
+  if(ISLAND_CONTEXT) return;
+  let d, j;
+  try{ d = persistPayload(); j = JSON.stringify(d); }catch(e){ return; }
+  if(j === lastSavedJSON) return;
+  lastSavedJSON = j;
+  savePayload(d);
+}, 600);
+window.addEventListener('beforeunload', persist);
+document.addEventListener('visibilitychange', () => { if(document.visibilityState==='hidden' && !ISLAND_CONTEXT) persist(); });
+
+/* ---------------- NAVEGACIÓN ---------------- */
+function go(view){
+  S.view = view;
+  $$('.view').forEach(v => v.classList.toggle('active', v.id === 'view-'+view));
+  const m = MODULES.find(x => x.id === view);
+  $('#viewTitle').textContent = m.name;
+  $('#viewSub').textContent = m.sub;
+  $$('#mainNav .nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  $$('#islandBtns .isl-btn').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  $$('#mobileBar button').forEach(b => b.classList.toggle('active', b.dataset.view === view));
+  $('#viewWrap').scrollTop = 0;
+  if(view === 'inicio') renderHome();
+  if(view === 'mipc') refreshPC();
+}
+function mailAccountId(m){ return m.account || 1; }
+function activeAccount(){ return (S.accounts||[]).find(a => a.id===S.activeAccount) || (S.accounts||[])[0]; }
+function unreadCount(){ return S.mails.filter(m => m.folder==='recibidos' && !m.read && mailAccountId(m)===S.activeAccount).length; }
+function pendingCount(){ return S.tasks.filter(t => t.state!=='completada').length; }
+
+function buildNav(){
+  $('#mainNav').innerHTML = MODULES.map(m => {
+    let badge = '';
+    if(m.id==='tareas' && pendingCount()) badge = '<span class="badge gray">'+pendingCount()+'</span>';
+    if(m.id==='correo' && unreadCount()) badge = '<span class="badge">'+unreadCount()+'</span>';
+    return '<button class="nav-item" data-view="'+m.id+'">'+icon(m.id)+m.name+badge+'</button>';
+  }).join('');
+  $$('#mainNav .nav-item').forEach(b => b.addEventListener('click', () => go(b.dataset.view)));
+  $('#islandBtns').innerHTML = MODULES.map(m => {
+    let bdg = '';
+    if(m.id==='correo' && unreadCount()) bdg = '<span class="bdg">'+unreadCount()+'</span>';
+    return '<button class="isl-btn" data-view="'+m.id+'" title="'+m.name+'">'+icon(m.id)+'<span class="isl-label">'+m.name+'</span>'+bdg+'</button>';
+  }).join('');
+  $$('#islandBtns .isl-btn').forEach(b => b.addEventListener('click', () => { if(!islandDragged && !ISLAND_CONTEXT) go(b.dataset.view); }));
+  $('#mobileBar').innerHTML = MODULES.map(m => '<button data-view="'+m.id+'">'+icon(m.id)+m.name+'</button>').join('');
+  $$('#mobileBar button').forEach(b => b.addEventListener('click', () => go(b.dataset.view)));
+  $$('#islandBtns .isl-btn').forEach(b => b.classList.toggle('active', b.dataset.view === S.view));
+  $$('#mobileBar button').forEach(b => b.classList.toggle('active', b.dataset.view === S.view));
+  $$('#mainNav .nav-item').forEach(b => b.classList.toggle('active', b.dataset.view === S.view));
+}
+
+/* ---------------- TOAST ---------------- */
+let toastTimer = null;
+function toast(msg){
+  $('#toastTxt').textContent = msg;
+  $('#toast').classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => $('#toast').classList.remove('show'), 3200);
+}
+
+/* ---------------- INICIO ---------------- */
+function renderHome(){
+  $('#modGrid').innerHTML = MODULES.filter(m => m.id!=='inicio').map(m =>
+    '<button class="mod-card" data-go="'+m.id+'"><span class="mi">'+icon(m.id,'lg')+'</span><span><b>'+m.name+'</b><span>'+m.desc+'</span></span></button>'
+  ).join('');
+  $$('#modGrid [data-go]').forEach(b => b.addEventListener('click', () => go(b.dataset.go)));
+  const pend = S.tasks.filter(t => t.state!=='completada');
+  $('#homeTasks').innerHTML = pend.length ? pend.slice(0,4).map(t =>
+    '<div class="mini-item"><span class="prio '+t.prio+'">'+t.prio+'</span><span class="grow">'+esc(t.title)+'</span><button class="btn small" data-done-task="'+t.id+'">Completar</button></div>'
+  ).join('') : '<div class="empty">Sin pendientes. Todo completado.</div>';
+  $$('#homeTasks [data-done-task]').forEach(b => b.addEventListener('click', () => { setTaskState(+b.dataset.doneTask,'completada'); toast('Tarea completada'); }));
+  const tk = todayKey();
+  const doneH = S.habits.filter(h => h.days[tk]).length;
+  const pct = S.habits.length ? Math.round(doneH/S.habits.length*100) : 0;
+  $('#homeHabitPct').textContent = pct+' % ('+doneH+' de '+S.habits.length+')';
+  $('#homeHabitBar').style.width = pct+'%';
+  $('#homeHabits').innerHTML = S.habits.map(h =>
+    '<div class="mini-item"><span class="grow">'+esc(h.name)+'</span>'+(h.days[tk]
+      ? '<span class="tag lime">Hecho hoy</span>'
+      : '<button class="btn small" data-do-habit="'+h.id+'">Marcar hoy</button>')+'</div>'
+  ).join('') || '<div class="empty">Aún no tienes hábitos.</div>';
+  $$('#homeHabits [data-do-habit]').forEach(b => b.addEventListener('click', () => { toggleHabitToday(+b.dataset.doHabit, true); }));
+  const mins = S.focus.sessions.filter(s => s.day===tk && s.kind==='enfoque').reduce((a,s) => a + (s.min||0), 0);
+  const sf = $('#stFocusMins'); if(sf) sf.textContent = mins+' min';
+}
+function esc(s){ return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* ---------------- TAREAS ---------------- */
+function applyTaskList(list){
+  if(!Array.isArray(list)) return;
+  S.tasks = list;
+  const ids = S.tasks.map(t => t.id||0);
+  uid = Math.max(uid, ids.length ? Math.max.apply(null, ids) : 0);
+  renderTasks(); if(S.view==='inicio') renderHome(); buildNav();
+  persist();
+}
+async function taskCall(cmd, args){
+  if(!window.__TAURI__) return false;
+  try{ applyTaskList(await window.__TAURI__.core.invoke(cmd, args||{})); return true; }
+  catch(e){ console.error('Comando '+cmd+' falló', e); toast('No se pudo actualizar la tarea'); return false; }
+}
+function setTaskState(id, state){
+  if(window.__TAURI__){ taskCall('task_set_state', {id:id, state:state}); return; }
+  const t = S.tasks.find(x => x.id===id); if(!t) return;
+  t.state = state; renderTasks(); renderHome(); buildNav();
+}
+function renderTasks(){
+  const f = S.taskFilter;
+  const list = S.tasks.filter(t => f==='todas' || t.state===f);
+  $('#taskCount').textContent = S.tasks.length+' tareas · '+pendingCount()+' pendientes';
+  $('#taskList').innerHTML = list.length ? list.map(t =>
+    '<div class="task '+(t.state==='completada'?'done':'')+'">'+
+      '<button class="check" data-check="'+t.id+'" title="Completar / reabrir"><svg class="ic sm" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg></button>'+
+      '<div class="body"><div class="t">'+esc(t.title)+'</div>'+(t.desc?'<div class="d">'+esc(t.desc)+'</div>':'')+
+      '<div class="meta"><span class="prio '+t.prio+'">'+t.prio+'</span>'+(t.tag?'<span class="tag blue">'+esc(t.tag)+'</span>':'')+
+      '<select class="state-sel" data-state="'+t.id+'">'+
+        ['pendiente','en progreso','completada'].map(s => '<option value="'+s+'"'+(t.state===s?' selected':'')+'>'+s+'</option>').join('')+
+      '</select></div></div>'+
+      '<button class="icon-btn" data-del-task="'+t.id+'" title="Eliminar"><svg class="ic sm" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>'+
+    '</div>'
+  ).join('') : '<div class="empty">No hay tareas en este filtro.<br/>Crea una arriba o pídesela al asistente en el chat.</div>';
+  $$('#taskList [data-check]').forEach(b => b.addEventListener('click', () => {
+    const t = S.tasks.find(x => x.id===+b.dataset.check);
+    setTaskState(t.id, t.state==='completada' ? 'pendiente' : 'completada');
+  }));
+  $$('#taskList [data-state]').forEach(sel => sel.addEventListener('change', () => setTaskState(+sel.dataset.state, sel.value)));
+  $$('#taskList [data-del-task]').forEach(b => b.addEventListener('click', () => {
+    const id = +b.dataset.delTask;
+    if(window.__TAURI__){ taskCall('task_delete', {id:id}); toast('Tarea eliminada'); return; }
+    S.tasks = S.tasks.filter(x => x.id!==id); renderTasks(); renderHome(); buildNav(); toast('Tarea eliminada');
+  }));
+}
+$('#taskForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const title = $('#taskTitle').value.trim(); if(!title) return;
+  const data = {title:title, desc:$('#taskDesc').value.trim(), prio:$('#taskPrio').value, tag:$('#taskTag').value.trim()};
+  e.target.reset(); $('#taskPrio').value='media';
+  S.taskFilter='todas'; $$('#taskFilters .chip').forEach(c => c.classList.toggle('on', c.dataset.f==='todas'));
+  if(window.__TAURI__){ taskCall('task_create', data); renderTasks(); toast('Tarea agregada'); return; }
+  S.tasks.unshift(Object.assign({id:nextId(), state:'pendiente'}, data));
+  renderTasks(); buildNav(); toast('Tarea agregada');
+});
+$$('#taskFilters .chip').forEach(c => c.addEventListener('click', () => {
+  S.taskFilter = c.dataset.f;
+  $$('#taskFilters .chip').forEach(x => x.classList.toggle('on', x===c));
+  renderTasks();
+}));
+$('#clearDoneBtn').addEventListener('click', async () => {
+  const n = S.tasks.filter(t => t.state==='completada').length;
+  if(window.__TAURI__){ await taskCall('task_clear_completed', {}); }
+  else { S.tasks = S.tasks.filter(t => t.state!=='completada'); renderTasks(); buildNav(); }
+  toast(n ? 'Se borraron '+n+' tareas completadas' : 'No había tareas completadas');
+});
+
+/* ---------------- HÁBITOS ---------------- */
+const HABIT_COLORS = {lime:['rgba(183,227,50,.16)','#b7e332'], blue:['rgba(96,165,250,.16)','#60a5fa'], amber:['rgba(251,191,36,.16)','#fbbf24'], pink:['rgba(244,114,182,.16)','#f472b6']};
+function streakOf(h){
+  let s = 0; const tk = todayKey();
+  let start = h.days[tk] ? 0 : -1; // si hoy no está hecho, la racha cuenta hasta ayer
+  for(let i=start; i>-60; i--){ if(h.days[dayKeyOffset(i)]) s++; else break; }
+  return s;
+}
+function applyHabitList(list){
+  if(!Array.isArray(list)) return;
+  S.habits = list;
+  const ids = S.habits.map(h => h.id||0);
+  uid = Math.max(uid, ids.length ? Math.max.apply(null, ids) : 0);
+  renderHabits(); if(S.view==='inicio') renderHome(); buildNav();
+  persist();
+}
+async function toggleHabitToday(id, onlyOn){
+  const h = S.habits.find(x => x.id===id); if(!h) return;
+  const tk = todayKey();
+  if(window.__TAURI__){
+    const done = h.days[tk] || 0;
+    const meta = h.meta || 1;
+    const amount = (onlyOn || done < meta) ? 1 : -done;
+    try{ applyHabitList(await window.__TAURI__.core.invoke('habit_log', {id:id, amount:amount})); }
+    catch(e){ console.error('habit_log', e); }
+    return;
+  }
+  h.days[tk] = (onlyOn || !h.days[tk]) ? 1 : 0;
+  renderHabits(); renderHome();
+  if(h.days[tk]) toast('Hábito registrado: '+h.name);
+}
+function renderHabits(){
+  const tk = todayKey();
+  const done = S.habits.filter(h => h.days[tk]).length;
+  $('#habitSummary').textContent = 'Hoy: '+done+' de '+S.habits.length+' hábitos cumplidos · Semana actual (L = lunes)';
+  const dayNames = ['D','L','M','X','J','V','S'];
+  $('#habitList').innerHTML = S.habits.length ? S.habits.map(h => {
+    const c = HABIT_COLORS[h.color] || HABIT_COLORS.lime;
+    // últimos 7 días terminando hoy
+    let week = '';
+    for(let i=-6;i<=0;i++){
+      const k = dayKeyOffset(i); const d = new Date(); d.setDate(d.getDate()+i);
+      week += '<div class="day"><small>'+dayNames[d.getDay()]+'</small><div class="pip'+(h.days[k]?' hit':'')+(i===0?' today':'')+'">✓</div></div>';
+    }
+    const meta = h.meta || 1;
+    const doneToday = h.days[tk] || 0;
+    const unit = h.unit ? ' '+h.unit : '';
+    const detail = 'Recordatorio '+h.time+' h'+(meta>1 ? ' · '+doneToday+'/'+meta+unit+' hoy' : '')+(h.every ? ' · aviso cada '+h.every+' min' : '')+((h.from||h.to) ? ' · '+(h.from||'00:00')+'–'+(h.to||'23:59') : '');
+    const btnLabel = doneToday>=meta ? 'Hecho hoy ✓' : (meta>1 ? '+1 hoy ('+doneToday+'/'+meta+')' : 'Marcar hoy');
+    return '<div class="habit"><div class="hi" style="background:'+c[0]+';color:'+c[1]+'">'+icon('habitos')+'</div>'+
+      '<div class="body"><div class="t">'+esc(h.name)+'</div><div class="d">'+detail+'</div></div>'+
+      '<div class="week">'+week+'</div>'+
+      '<div class="streak">▲ '+streakOf(h)+' días</div>'+
+      '<button class="btn '+(doneToday>=meta?'':'primary')+'" data-habit-today="'+h.id+'">'+btnLabel+'</button>'+
+      '<button class="icon-btn" data-del-habit="'+h.id+'" title="Eliminar hábito"><svg class="ic sm" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button></div>';
+  }).join('') : '<div class="empty">Sin hábitos todavía. Crea el primero arriba.</div>';
+  $$('#habitList [data-habit-today]').forEach(b => b.addEventListener('click', () => toggleHabitToday(+b.dataset.habitToday, false)));
+  $$('#habitList [data-del-habit]').forEach(b => b.addEventListener('click', async () => {
+    const id = +b.dataset.delHabit;
+    if(window.__TAURI__){
+      try{ applyHabitList(await window.__TAURI__.core.invoke('habit_delete', {id:id})); toast('Hábito eliminado'); }
+      catch(e){ console.error('habit_delete', e); }
+      return;
+    }
+    S.habits = S.habits.filter(x => x.id!==id); renderHabits(); renderHome(); toast('Hábito eliminado');
+  }));
+}
+$('#habitForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('#habitName').value.trim(); if(!name) return;
+  const data = {
+    name:name,
+    time:$('#habitTime').value||'21:00',
+    color:$('#habitColor').value,
+    meta:Math.max(1, parseInt($('#habitMeta').value||'1',10)),
+    unit:$('#habitUnit').value.trim(),
+    every:Math.max(0, parseInt($('#habitEvery').value||'0',10)),
+    from:$('#habitFrom').value||null,
+    to:$('#habitTo').value||null
+  };
+  e.target.reset(); $('#habitTime').value='21:00'; $('#habitMeta').value='1'; $('#habitEvery').value='0';
+  if(window.__TAURI__){
+    try{ applyHabitList(await window.__TAURI__.core.invoke('habit_create', data)); toast('Hábito agregado: '+name); }
+    catch(err){ console.error('habit_create', err); toast('No se pudo crear el hábito'); }
+    return;
+  }
+  S.habits.push(Object.assign({id:nextId(), days:{}}, data));
+  renderHabits(); renderHome(); toast('Hábito agregado: '+name);
+});
+/* Recordatorios de hábitos en navegador (en escritorio los gestiona el planificador Rust). */
+if(!window.__TAURI__){
+  const reminded = {};
+  setInterval(() => {
+    const now = new Date();
+    const hhmm = String(now.getHours()).padStart(2,'0')+':'+String(now.getMinutes()).padStart(2,'0');
+    S.habits.forEach(h => {
+      const key = todayKey()+h.id;
+      if(h.time===hhmm && !h.days[todayKey()] && reminded[key]!==hhmm){
+        reminded[key]=hhmm;
+        toast('Recordatorio: es hora de «'+h.name+'»');
+        speak('Es hora de tu hábito: '+h.name);
+      }
+    });
+  }, 30000);
+}
+
+/* Aviso de hábito: lo dispara el planificador Rust con una notificación del sistema.
+   Aquí se muestra el banner con +1 / posponer. */
+let habitDue = null;
+function showHabitBanner(p){
+  habitDue = p;
+  $('#hbText').textContent = 'Es hora de: '+p.name+(p.meta>1 ? ' ('+(p.done||0)+'/'+p.meta+(p.unit?' '+p.unit:'')+')' : '');
+  $('#habitBanner').hidden = false;
+}
+$('#hbAdd').addEventListener('click', async () => {
+  if(habitDue) await toggleHabitToday(habitDue.id, true);
+  $('#habitBanner').hidden = true;
+});
+$('#hbSnooze').addEventListener('click', () => {
+  if(habitDue && window.__TAURI__) window.__TAURI__.core.invoke('habit_snooze', {id:habitDue.id, minutes:15}).catch(()=>{});
+  $('#habitBanner').hidden = true;
+  toast('Recordatorio pospuesto 15 minutos');
+});
+$('#hbClose').addEventListener('click', () => { $('#habitBanner').hidden = true; });
+const RING_C = 703.7;
+function fmtTime(s){ s=Math.max(0,Math.ceil(s)); return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0'); }
+function renderFocus(){
+  const F = S.focus;
+  $('#focusTime').textContent = fmtTime(F.left);
+  $('#ringFg').style.strokeDashoffset = String(RING_C * (1 - (F.total ? F.left/F.total : 0)));
+  $('#focusState').textContent = F.running ? (F.kind==='enfoque' ? 'Enfocando…' : 'Descansando…') : (F.left<F.total ? 'En pausa' : 'Listo');
+  $('#focusStart').querySelector('span').textContent = F.running ? 'Pausar' : (F.left<F.total ? 'Continuar' : 'Iniciar');
+  $('#focusPhase').textContent = F.kind==='enfoque' ? 'Sesión de enfoque' : 'Descanso';
+  const todaySessions = F.sessions.filter(s => s.day===todayKey());
+  $('#focusToday').textContent = todaySessions.length;
+  $('#focusMins').textContent = todaySessions.filter(s=>s.kind==='enfoque').reduce((a,s)=>a+s.min,0);
+  $('#sessionLog').innerHTML = F.sessions.length ? F.sessions.slice().reverse().map(s =>
+    '<div class="mini-item"><span class="tag '+(s.kind==='enfoque'?'lime':'blue')+'">'+s.kind+'</span><span class="grow">'+esc(s.label)+'</span><span style="font-family:\'IBM Plex Mono\',monospace;font-size:12px;color:var(--muted)">'+s.min+' min · '+s.when+'</span></div>'
+  ).join('') : '<div class="empty">Todavía no terminas ninguna sesión.</div>';
+  const sel = $('#focusTaskSel'); const cur = sel.value;
+  sel.innerHTML = '<option value="">Sin tarea vinculada</option>' + S.tasks.filter(t=>t.state!=='completada').map(t=>'<option value="'+t.id+'">'+esc(t.title)+'</option>').join('');
+  sel.value = cur;
+}
+function setFocusMode(min, kind){
+  stopFocusTimer();
+  S.focus.total = min*60; S.focus.left = min*60; S.focus.kind = kind;
+  renderFocus();
+}
+function stopFocusTimer(){ if(S.focus.timer){ clearInterval(S.focus.timer); S.focus.timer=null; } S.focus.running=false; }
+function beep(){
+  if(!S.settings.sound) return;
+  try{
+    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+    [0,0.25,0.5].forEach((t,i) => {
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.frequency.value = i===2 ? 1320 : 880; o.connect(g); g.connect(ctx.destination);
+      g.gain.setValueAtTime(0.001, ctx.currentTime+t);
+      g.gain.exponentialRampToValueAtTime(0.25, ctx.currentTime+t+0.03);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+t+0.22);
+      o.start(ctx.currentTime+t); o.stop(ctx.currentTime+t+0.25);
+    });
+  }catch(e){}
+}
+function finishFocus(){
+  stopFocusTimer();
+  const F = S.focus;
+  const taskSel = $('#focusTaskSel');
+  const task = S.tasks.find(t => t.id===+taskSel.value);
+  F.sessions.push({day:todayKey(), kind:F.kind, min:Math.round(F.total/60), label: task ? task.title : (F.kind==='enfoque'?'Sesión de enfoque':'Descanso'), when:new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})});
+  beep();
+  toast(F.kind==='enfoque' ? 'Sesión de enfoque terminada. Buen trabajo.' : 'Descanso terminado.');
+  speak(F.kind==='enfoque' ? 'Sesión de enfoque terminada' : 'Descanso terminado');
+  F.left = F.total;
+  renderFocus(); renderHome();
+}
+function applyFocusTimer(t){
+  if(!t) return;
+  S.focus.running = !!t.running;
+  if(t.total) S.focus.total = t.total;
+  if(typeof t.left === 'number') S.focus.left = t.left;
+  if(t.kind) S.focus.kind = t.kind;
+  renderFocus();
+  if(typeof dockPanelView !== 'undefined' && dockPanelView==='enfoque'){ const el = $('#dpTime'); if(el) el.textContent = fmtTime(S.focus.left); }
+}
+function onFocusDone(session){
+  if(session && Array.isArray(S.focus.sessions)) S.focus.sessions.push(session);
+  beep();
+  toast(session && session.kind==='enfoque' ? 'Sesión de enfoque terminada. Buen trabajo.' : 'Descanso terminado.');
+  speak(session && session.kind==='enfoque' ? 'Sesión de enfoque terminada' : 'Descanso terminado');
+  S.focus.running = false;
+  S.focus.left = S.focus.total;
+  renderFocus(); renderHome(); persist();
+  if(typeof dockPanelView !== 'undefined' && dockPanelView==='enfoque') renderDockPanel('enfoque');
+}
+$('#focusStart').addEventListener('click', () => {
+  const F = S.focus;
+  if(window.__TAURI__){
+    const task = S.tasks.find(t => t.id===+$('#focusTaskSel').value);
+    const call = F.running ? window.__TAURI__.core.invoke('focus_pause')
+      : (F.left < F.total ? window.__TAURI__.core.invoke('focus_resume')
+      : window.__TAURI__.core.invoke('focus_start', {minutes:Math.max(1, Math.round(F.total/60)), kind:F.kind, taskId:task?task.id:null, taskLabel:task?task.title:''}));
+    call.then(applyFocusTimer).catch(e => console.error('enfoque', e));
+    return;
+  }
+  if(F.running){ stopFocusTimer(); renderFocus(); return; }
+  F.running = true;
+  F.timer = setInterval(() => {
+    F.left -= 1;
+    if(F.left <= 0){ finishFocus(); return; }
+    renderFocus();
+  }, 1000);
+  renderFocus();
+});
+$('#focusReset').addEventListener('click', () => {
+  if(window.__TAURI__){
+    window.__TAURI__.core.invoke('focus_reset').catch(e => console.error(e));
+    S.focus.running = false; S.focus.left = S.focus.total; renderFocus();
+    return;
+  }
+  stopFocusTimer(); S.focus.left = S.focus.total; renderFocus();
+});
+$$('#focusModes .chip').forEach(c => c.addEventListener('click', () => {
+  $$('#focusModes .chip').forEach(x => x.classList.toggle('on', x===c));
+  setFocusMode(+c.dataset.min, c.dataset.kind);
+  if(window.__TAURI__) window.__TAURI__.core.invoke('focus_reset').catch(()=>{});
+}));
+$('#customMinBtn').addEventListener('click', () => {
+  const v = Math.min(240, Math.max(1, parseInt($('#customMin').value||'30',10)));
+  $$('#focusModes .chip').forEach(x => x.classList.remove('on'));
+  setFocusMode(v, 'enfoque');
+  if(window.__TAURI__) window.__TAURI__.core.invoke('focus_reset').catch(()=>{});
+  toast('Temporizador de '+v+' minutos listo');
+});
+
+/* ---------------- CORREO ---------------- */
+const FOLDERS = [
+  {id:'recibidos', name:'Recibidos', ic:'<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>'},
+  {id:'destacados', name:'Destacados', ic:'<polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/>'},
+  {id:'borradores', name:'Borradores', ic:'<path d="M17 3a2.8 2.8 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5z"/>'},
+  {id:'enviados', name:'Enviados', ic:'<path d="m22 2-7 20-4-9-9-4z"/><path d="M22 2 11 13"/>'},
+  {id:'papelera', name:'Papelera', ic:'<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'}
+];
+function folderMails(f){
+  const mine = S.mails.filter(m => mailAccountId(m)===S.activeAccount);
+  if(f==='destacados') return mine.filter(m => m.star && m.folder!=='papelera');
+  return mine.filter(m => m.folder===f);
+}
+function applyMailState(ms){
+  if(!ms) return;
+  if(Array.isArray(ms.accounts)) S.accounts = ms.accounts;
+  if(Array.isArray(ms.mails)) S.mails = ms.mails;
+  if(!S.accounts.some(a => a.id===S.activeAccount)) S.activeAccount = S.accounts.length ? S.accounts[0].id : 1;
+  renderMail(); buildNav(); persist();
+}
+async function mailCall(cmd, args){
+  if(!window.__TAURI__) return null;
+  try{ return applyMailState(await window.__TAURI__.core.invoke(cmd, args||{})); }
+  catch(e){ console.error(cmd, e); toast('No se pudo actualizar el correo'); return null; }
+}
+function renderMail(){
+  const accSel = $('#mailAccountSel');
+  if(accSel) accSel.innerHTML = (S.accounts||[]).map(a => '<option value="'+a.id+'"'+(a.id===S.activeAccount?' selected':'')+'>'+esc(a.name)+' · '+esc(a.email)+'</option>').join('');
+  $('#mailFolders').innerHTML =
+    '<button class="btn primary" id="composeBtn2" style="justify-content:center;margin-bottom:10px">+ Redactar</button>' +
+    FOLDERS.map(f => {
+      const n = f.id==='recibidos' ? unreadCount() : folderMails(f.id).length;
+      return '<button class="folder'+(S.mailFolder===f.id?' on':'')+'" data-folder="'+f.id+'"><svg class="ic sm" viewBox="0 0 24 24">'+f.ic+'</svg>'+f.name+(n?'<span class="n">'+n+'</span>':'')+'</button>';
+    }).join('');
+  $$('#mailFolders [data-folder]').forEach(b => b.addEventListener('click', () => { S.mailFolder=b.dataset.folder; S.mailOpen=null; renderMail(); }));
+  $('#composeBtn2').addEventListener('click', openCompose);
+  const q = ($('#mailSearch').value||'').toLowerCase();
+  const list = folderMails(S.mailFolder).filter(m => !q || (m.from+' '+m.subj+' '+m.body).toLowerCase().includes(q));
+  $('#mailList').innerHTML = list.length ? list.map(m =>
+    '<div class="mail-item'+(m.read?'':' unread')+'" data-open-mail="'+m.id+'">'+
+      '<div class="mav" style="background:'+m.color+'">'+esc(m.from.trim()[0]||'?')+'</div>'+
+      '<div class="mb"><div class="mt"><span class="from">'+esc(m.from)+'</span><span class="when">'+m.when+'</span></div>'+
+      '<div class="subj">'+esc(m.subj)+'</div><div class="prev">'+esc(m.body.replace(/\n/g,' '))+'</div></div>'+
+      '<button class="star-btn'+(m.star?' on':'')+'" data-star="'+m.id+'" title="Destacar"><svg class="ic sm" viewBox="0 0 24 24" '+(m.star?'fill="currentColor"':'')+'><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>'+
+    '</div>'
+  ).join('') : '<div class="empty" style="margin:18px">Esta carpeta está vacía.</div>';
+  $$('#mailList [data-open-mail]').forEach(el => el.addEventListener('click', e => {
+    if(e.target.closest('[data-star]')) return;
+    openMail(+el.dataset.openMail);
+  }));
+  $$('#mailList [data-star]').forEach(b => b.addEventListener('click', () => {
+    const id = +b.dataset.star;
+    const m = S.mails.find(x => x.id===id); if(!m) return;
+    if(window.__TAURI__){ mailCall('mail_update', {id:id, star:!m.star}); return; }
+    m.star = !m.star; renderMail();
+  }));
+  const reader = $('#mailReader'), main = $('#mailMain');
+  if(S.mailOpen){
+    const m = S.mails.find(x => x.id===S.mailOpen);
+    if(m){
+      main.style.display='none'; reader.style.display='flex'; reader.style.flexDirection='column';
+      reader.innerHTML = '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">'+
+        '<button class="btn small" id="mailBack">← Volver</button>'+
+        '<button class="btn small" id="mailReply">Responder</button>'+
+        '<button class="btn small" id="mailStar">'+(m.star?'Quitar estrella':'Destacar')+'</button>'+
+        '<button class="btn small danger" id="mailTrash">'+(m.folder==='papelera'?'Eliminar para siempre':'Mover a papelera')+'</button>'+
+        '<button class="btn small" id="mailSummarize">✨ Resumir con IA</button></div>'+
+        '<div class="mail-reader" style="padding:10px 2px"><h3>'+esc(m.subj)+'</h3>'+
+        '<div class="rmeta">De: <b style="color:var(--text)">'+esc(m.from)+'</b> &lt;'+esc(m.email)+'&gt;'+(m.to?'<br/>Para: '+esc(m.to):'')+'<br/>Recibido: '+m.when+' · Carpeta: '+S.mailFolder+'</div>'+
+        (mailSummary ? '<div style="margin:8px 0;padding:10px 12px;border:1px solid var(--line2);border-radius:10px;background:var(--panel2);font-size:13px;line-height:1.6"><b style="color:var(--accent)">Resumen:</b> '+esc(mailSummary)+'</div>' : '')+
+        '<div class="rbody">'+esc(m.body)+'</div></div>';
+      $('#mailBack').addEventListener('click', () => { S.mailOpen=null; mailSummary=null; renderMail(); });
+      $('#mailSummarize').addEventListener('click', async () => {
+        const btn = $('#mailSummarize'); btn.disabled = true; btn.textContent = 'Resumiendo…';
+        try{ mailSummary = await window.__TAURI__.core.invoke('mail_summarize', {id:m.id}); }
+        catch(e){ mailSummary = 'No se pudo resumir: '+String(e); }
+        renderMail();
+      });
+      $('#mailStar').addEventListener('click', () => {
+        if(window.__TAURI__){ mailCall('mail_update', {id:m.id, star:!m.star}); return; }
+        m.star=!m.star; renderMail();
+      });
+      $('#mailTrash').addEventListener('click', () => {
+        if(window.__TAURI__){
+          S.mailOpen = null;
+          if(m.folder==='papelera'){ mailCall('mail_delete', {id:m.id}); toast('Correo eliminado'); }
+          else { mailCall('mail_update', {id:m.id, folder:'papelera'}); toast('Movido a la papelera'); }
+          return;
+        }
+        if(m.folder==='papelera'){ S.mails = S.mails.filter(x=>x.id!==m.id); toast('Correo eliminado'); }
+        else { m.folder='papelera'; toast('Movido a la papelera'); }
+        S.mailOpen=null; renderMail(); buildNav();
+      });
+      $('#mailReply').addEventListener('click', () => openCompose(m));
+    }
+  } else { main.style.display='flex'; reader.style.display='none'; }
+}
+function openMail(id){
+  const m = S.mails.find(x => x.id===id); if(!m) return;
+  mailSummary = null;
+  m.read = true; S.mailOpen = id; renderMail(); buildNav();
+  if(window.__TAURI__) mailCall('mail_update', {id:id, read:true});
+}
+let composeDraftId = null;
+let mailSummary = null;
+function openCompose(replyTo){
+  composeDraftId = null;
+  const acc = activeAccount();
+  $('#composeFrom').textContent = acc ? 'De: '+acc.name+' <'+acc.email+'>' : '';
+  $('#composeTitle').textContent = replyTo ? 'Responder' : 'Nuevo correo';
+  $('#cTo').value = replyTo ? replyTo.email : '';
+  $('#cSubj').value = replyTo ? (replyTo.subj.startsWith('Re: ') ? replyTo.subj : 'Re: '+replyTo.subj) : '';
+  $('#cBody').value = replyTo ? '\n\n——— Mensaje original ———\n'+replyTo.body : '';
+  $('#composeModal').classList.add('open');
+  setTimeout(() => $('#cTo').focus(), 60);
+}
+function closeModals(){ $$('.modal-back').forEach(m => { if(m.id!=='gateModal' && m.id!=='pinModal') m.classList.remove('open'); }); }
+$$('.modal-back').forEach(mb => mb.addEventListener('click', e => { if(mb.id==='gateModal' || mb.id==='pinModal') return; if(e.target===mb || e.target.closest('[data-close]')) closeModals(); }));
+$('#composeBtn').addEventListener('click', () => openCompose(null));
+async function saveMail(folder){
+  const to = $('#cTo').value.trim(), subj = $('#cSubj').value.trim() || '(Sin asunto)', body = $('#cBody').value;
+  if(folder==='enviados' && !to){ toast('Escribe el destinatario para enviar'); $('#cTo').focus(); return; }
+  const acc = activeAccount() || {id:1, name:'Yo', email:''};
+  if(window.__TAURI__){
+    if(folder==='enviados' && acc.smtpHost){
+      try{
+        applyMailState(await window.__TAURI__.core.invoke('mail_send', {id:acc.id, to:to, subj:subj, body:(body||'(Sin contenido)')}));
+      }catch(e){ toast('No se pudo enviar: '+String(e)); return; }
+    }else{
+      await mailCall('mail_save', {accountId:acc.id, folder:folder, from:acc.name, email:(folder==='enviados' ? 'para: '+to : acc.email), subj:subj, body:(body||'(Sin contenido)'), when:'Ahora'});
+    }
+  }else{
+    S.mails.unshift({id:nextId(), folder, account:acc.id, from:acc.name, email:acc.email, to:to, color:'#93a5c4', subj, body: body||'(Sin contenido)', when:'Ahora', read:true, star:false});
+  }
+  closeModals(); S.mailFolder = folder; S.mailOpen=null; renderMail();
+  toast(folder==='enviados' ? 'Correo enviado (guardado en Enviados)' : 'Borrador guardado');
+  $('#cTo').value=''; $('#cSubj').value=''; $('#cBody').value='';
+}
+$('#sendMailBtn').addEventListener('click', () => saveMail('enviados'));
+$('#draftBtn').addEventListener('click', () => saveMail('borradores'));
+$('#mailAccountSel').addEventListener('change', e => { S.activeAccount = +e.target.value; S.mailOpen = null; renderMail(); buildNav(); persist(); });
+let editAccountId = null;
+function openAccountModal(edit){
+  const acc = edit ? activeAccount() : null;
+  editAccountId = acc ? acc.id : null;
+  $('#accountTitle').textContent = edit ? 'Configurar cuenta' : 'Agregar cuenta de correo';
+  $('#accName').value = acc ? acc.name : '';
+  $('#accEmail').value = acc ? acc.email : '';
+  $('#accImapHost').value = acc ? (acc.imapHost||'') : '';
+  $('#accImapPort').value = acc ? (acc.imapPort||993) : 993;
+  $('#accSmtpHost').value = acc ? (acc.smtpHost||'') : '';
+  $('#accSmtpPort').value = acc ? (acc.smtpPort||587) : 587;
+  $('#accUser').value = acc ? (acc.usuario||acc.email||'') : '';
+  $('#accPass').value = '';
+  $('#accountModal').classList.add('open');
+  setTimeout(() => $('#accName').focus(), 60);
+}
+function gmailPreset(){
+  const email = $('#accEmail').value.trim().toLowerCase();
+  if(email.endsWith('@gmail.com') && !$('#accImapHost').value.trim()){
+    $('#accImapHost').value = 'imap.gmail.com'; $('#accImapPort').value = 993;
+    $('#accSmtpHost').value = 'smtp.gmail.com'; $('#accSmtpPort').value = 587;
+    if(!$('#accUser').value.trim()) $('#accUser').value = email;
+  }
+}
+$('#accEmail').addEventListener('change', gmailPreset);
+$('#addAccountBtn').addEventListener('click', () => openAccountModal(false));
+$('#editAccountBtn').addEventListener('click', () => openAccountModal(true));
+$('#saveAccountBtn').addEventListener('click', async () => {
+  gmailPreset();
+  const name = $('#accName').value.trim(), email = $('#accEmail').value.trim();
+  if(!name){ toast('Escribe el nombre de la cuenta'); $('#accName').focus(); return; }
+  if(!email || email.indexOf('@') < 1){ toast('Escribe una dirección de correo válida'); $('#accEmail').focus(); return; }
+  const pass = $('#accPass').value;
+  if(window.__TAURI__){
+    try{
+      const ms = await window.__TAURI__.core.invoke('mail_account_save', {
+        id: editAccountId, name:name, email:email,
+        imapHost:$('#accImapHost').value.trim(), imapPort:+$('#accImapPort').value||993,
+        smtpHost:$('#accSmtpHost').value.trim(), smtpPort:+$('#accSmtpPort').value||587,
+        usuario:$('#accUser').value.trim()||email, password: pass || null
+      });
+      applyMailState(ms);
+      if(!editAccountId && ms.accounts.length) S.activeAccount = ms.accounts[ms.accounts.length-1].id;
+      S.mailOpen = null;
+      $('#accPass').value = '';
+      closeModals(); renderMail(); buildNav(); persist();
+      toast('Cuenta guardada: '+email);
+    }catch(e){ toast('No se pudo guardar: '+String(e)); }
+    return;
+  }
+  const acc = {id:nextId(), name, email};
+  S.accounts.push(acc); S.activeAccount = acc.id; S.mailOpen = null;
+  closeModals(); renderMail(); buildNav(); persist();
+  toast('Cuenta agregada: '+email);
+});
+$('#syncMailBtn').addEventListener('click', async () => {
+  if(!window.__TAURI__){ toast('Solo disponible en la app de escritorio'); return; }
+  const acc = activeAccount(); if(!acc){ toast('Agrega una cuenta primero'); return; }
+  toast('Sincronizando…');
+  try{ applyMailState(await window.__TAURI__.core.invoke('mail_sync', {id:acc.id, limit:25})); toast('Correo sincronizado'); }
+  catch(e){ toast('No se pudo sincronizar: '+String(e)); }
+});
+$('#testMailBtn').addEventListener('click', async () => {
+  if(!window.__TAURI__){ toast('Solo disponible en la app de escritorio'); return; }
+  const acc = activeAccount(); if(!acc){ toast('Agrega una cuenta primero'); return; }
+  try{ toast(await window.__TAURI__.core.invoke('mail_account_test', {id:acc.id})); }
+  catch(e){ toast('Conexión fallida: '+String(e)); }
+});
+$('#markAllBtn').addEventListener('click', () => {
+  if(window.__TAURI__){ mailCall('mail_mark_all_read', {}); toast('Todo marcado como leído'); return; }
+  S.mails.forEach(m => m.read=true); renderMail(); buildNav(); toast('Todo marcado como leído');
+});
+$('#mailSearch').addEventListener('input', renderMail);
+
+/* ---------------- MI PC ---------------- */
+let cpuHist = Array.from({length:48}, () => 30+Math.random()*25);
+let cpuTarget = 38;
+let lastPcMetrics = null;
+function setGauge(el, pct){ el.style.strokeDashoffset = String(314.2*(1-Math.min(100,Math.max(0,pct))/100)); }
+async function refreshPC(){
+  if(window.__TAURI__){
+    try{
+      const m = await window.__TAURI__.core.invoke('pc_metrics');
+      lastPcMetrics = m;
+      const cpu = Math.round(m.cpu);
+      cpuHist.push(Math.max(0, Math.min(100, cpu))); cpuHist.shift();
+      setGauge($('#gCpu'), cpu); $('#vCpu').textContent = cpu+'%';
+      $('#cpuCores').textContent = m.cores+' núcleos · '+m.processes+' procesos';
+      const memPct = m.memTotal ? Math.round(m.memUsed/m.memTotal*100) : 0;
+      setGauge($('#gRam'), memPct); $('#vRam').textContent = memPct+'%';
+      $('#ramDetail').textContent = fmtSize(m.memUsed)+' de '+fmtSize(m.memTotal);
+      const disk = (m.disks||[]).reduce((a,d) => ({total:a.total+d.total, available:a.available+d.available}), {total:0, available:0});
+      const diskPct = disk.total ? Math.round((disk.total-disk.available)/disk.total*100) : 0;
+      setGauge($('#gDisk'), diskPct); $('#vDisk').textContent = diskPct+'%';
+      $('#diskDetail').textContent = disk.total ? (fmtSize(disk.total-disk.available)+' de '+fmtSize(disk.total)) : 'No detectado';
+      $('#vBat').textContent = 'N/D'; $('#batState').textContent = 'NIVEL'; $('#batDetail').textContent = 'No expuesta por el sistema';
+      const up = m.uptime;
+      const specs = [
+        ['Plataforma', m.platform],
+        ['Núcleos lógicos', m.cores],
+        ['Memoria del equipo', fmtSize(m.memTotal)],
+        ['Procesos', m.processes],
+        ['Tiempo encendido', Math.floor(up/3600)+' h '+Math.floor((up%3600)/60)+' min'],
+        ['Discos', (m.disks||[]).map(d => d.mount+' ('+fmtSize(d.total)+')').join(', ') || 'No detectados'],
+        ['Agente', (navigator.userAgent||'').slice(0,64)+'…']
+      ];
+      $('#specList').innerHTML = specs.map(s => '<div class="sr"><span>'+s[0]+'</span><b>'+esc(String(s[1]))+'</b></div>').join('');
+      drawChart();
+      return;
+    }catch(e){ console.error('pc_metrics', e); }
+  }
+  cpuTarget = 25 + Math.random()*45;
+  const cpu = Math.round(cpuHist[cpuHist.length-1]*0.6 + cpuTarget*0.4 + (Math.random()*10-5));
+  cpuHist.push(Math.max(3, Math.min(97, cpu))); cpuHist.shift();
+  setGauge($('#gCpu'), cpu); $('#vCpu').textContent = cpu+'%';
+  $('#cpuCores').textContent = (navigator.hardwareConcurrency||'—') + ' núcleos lógicos';
+  if(performance && performance.memory){
+    const used = performance.memory.usedJSHeapSize/1048576, total = performance.memory.totalJSHeapSize/1048576;
+    const pct = Math.round(used/Math.max(total,1)*100);
+    setGauge($('#gRam'), pct); $('#vRam').textContent = pct+'%';
+    $('#ramDetail').textContent = 'Heap JS: '+used.toFixed(0)+' / '+total.toFixed(0)+' MB'+(navigator.deviceMemory ? ' · Equipo ≈ '+navigator.deviceMemory+' GB' : '');
+  } else if(navigator.deviceMemory){
+    $('#vRam').textContent = '≈'+navigator.deviceMemory+' GB';
+    $('#ramDetail').textContent = 'Memoria del dispositivo reportada por el navegador';
+  }
+  try{
+    const est = await navigator.storage.estimate();
+    if(est && est.quota){
+      const pct = Math.round((est.usage||0)/est.quota*1000)/10;
+      setGauge($('#gDisk'), pct); $('#vDisk').textContent = pct+'%';
+      $('#diskDetail').textContent = ((est.usage||0)/1048576).toFixed(1)+' MB de '+(est.quota/1073741824).toFixed(1)+' GB de cuota web';
+    }
+  }catch(e){}
+  if(navigator.getBattery){
+    try{
+      const b = await navigator.getBattery();
+      const pct = Math.round(b.level*100);
+      setGauge($('#gBat'), pct); $('#vBat').textContent = pct+'%';
+      $('#batState').textContent = b.charging ? 'CARGANDO' : 'NIVEL';
+      $('#batDetail').textContent = b.charging ? 'Conectado a la corriente' : 'Con batería';
+    }catch(e){}
+  }
+  const conn = navigator.connection || {};
+  const specs = [
+    ['Plataforma', navigator.platform || '—'],
+    ['Núcleos lógicos', navigator.hardwareConcurrency || '—'],
+    ['Memoria del equipo', navigator.deviceMemory ? '≈ '+navigator.deviceMemory+' GB' : 'No expuesta'],
+    ['Pantalla', screen.width+' × '+screen.height+' px'],
+    ['Ventana', innerWidth+' × '+innerHeight+' px'],
+    ['Conexión', conn.effectiveType ? conn.effectiveType.toUpperCase() : '—'],
+    ['Idioma', navigator.language],
+    ['Agente', (navigator.userAgent||'').slice(0,64)+'…']
+  ];
+  $('#specList').innerHTML = specs.map(s => '<div class="sr"><span>'+s[0]+'</span><b>'+esc(String(s[1]))+'</b></div>').join('');
+  drawChart();
+}
+function drawChart(){
+  const cv = $('#cpuChart'); if(!cv || S.view!=='mipc') return;
+  const ctx = cv.getContext('2d');
+  const W = cv.width, H = cv.height;
+  ctx.clearRect(0,0,W,H);
+  ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--line'); ctx.lineWidth = 1;
+  [0.25,0.5,0.75].forEach(f => { ctx.beginPath(); ctx.moveTo(0,H*f); ctx.lineTo(W,H*f); ctx.stroke(); });
+  ctx.beginPath();
+  cpuHist.forEach((v,i) => { const x = i/(cpuHist.length-1)*W, y = H-(v/100)*(H-14)-4; i ? ctx.lineTo(x,y) : ctx.moveTo(x,y); });
+  ctx.strokeStyle = '#b7e332'; ctx.lineWidth = 2.2; ctx.stroke();
+  ctx.lineTo(W,H); ctx.lineTo(0,H); ctx.closePath();
+  ctx.fillStyle = 'rgba(183,227,50,.13)'; ctx.fill();
+}
+setInterval(() => { if(S.view==='mipc') refreshPC(); }, 2000);
+$('#openTaskmgrBtn').addEventListener('click', () => {
+  if(window.__TAURI__) window.__TAURI__.core.invoke('open_task_manager').catch(e => toast(String(e)));
+  else toast('Solo disponible en la app de escritorio');
+});
+$('#copyPcReportBtn').addEventListener('click', async () => {
+  const m = lastPcMetrics;
+  const text = m
+    ? 'Troko Desk · Mi PC\nCPU: '+Math.round(m.cpu)+'%\nRAM: '+fmtSize(m.memUsed)+' / '+fmtSize(m.memTotal)+'\nDiscos: '+(m.disks||[]).map(d=>d.mount+' '+fmtSize(d.total-d.available)+'/'+fmtSize(d.total)).join(', ')+'\nProcesos: '+m.processes+'\nEncendido: '+Math.floor(m.uptime/3600)+' h\nPlataforma: '+m.platform
+    : 'Troko Desk · Navegador\n'+navigator.userAgent;
+  try{ await navigator.clipboard.writeText(text); toast('Informe copiado'); }catch(e){ toast('No se pudo copiar'); }
+});
+
+/* ---------------- CHAT (corregido) ---------------- */
+const SUGGESTIONS = ['¿Qué tareas tengo pendientes?','Crea una tarea: Estudiar para el examen','¿Cómo van mis hábitos hoy?','Inicia un enfoque de 25 minutos','Ayuda'];
+function renderSuggest(){
+  $('#chatSuggest').innerHTML = SUGGESTIONS.map(s => '<button class="chip" data-sug="'+esc(s)+'">'+esc(s)+'</button>').join('');
+  $$('#chatSuggest [data-sug]').forEach(b => b.addEventListener('click', () => { $('#chatText').value = b.dataset.sug; sendChat(); }));
+}
+function paintMsg(role, text){
+  const log = $('#chatLog');
+  const div = document.createElement('div');
+  div.className = 'msg '+(role==='me'?'me':'ai');
+  div.innerHTML = '<div class="av">'+(role==='me'?'A':'T')+'</div><div class="bubble"></div>';
+  div.querySelector('.bubble').textContent = text;
+  log.appendChild(div);
+  log.scrollTop = log.scrollHeight;
+  return div;
+}
+function addMsg(role, text, animate, tipo, metadatos){
+  S.chat.push({role, text});
+  if(window.__TAURI__ && !ISLAND_CONTEXT) window.__TAURI__.core.invoke('chat_append', {role:role, text:text, tipo:(tipo||null), metadatos:(metadatos?JSON.stringify(metadatos):null)}).catch(e => console.error('chat_append', e));
+  const div = paintMsg(role, (animate && role==='ai') ? '' : text);
+  if(animate && role==='ai'){
+    const bubble = div.querySelector('.bubble');
+    const log = $('#chatLog');
+    let i = 0;
+    const step = () => {
+      i = Math.min(text.length, i+3);
+      bubble.textContent = text.slice(0,i);
+      log.scrollTop = log.scrollHeight;
+      if(i < text.length) setTimeout(step, 12);
+    };
+    step();
+  }
+  persist();
+  return div;
+}
+function showTyping(){
+  const log = $('#chatLog');
+  const div = document.createElement('div');
+  div.className = 'msg ai'; div.id = 'typingRow';
+  div.innerHTML = '<div class="av">T</div><div class="bubble"><span class="typing"><i></i><i></i><i></i></span></div>';
+  log.appendChild(div); log.scrollTop = log.scrollHeight;
+}
+function hideTyping(){ const t = $('#typingRow'); if(t) t.remove(); }
+function addCard(c){
+  const log = $('#chatLog');
+  const div = document.createElement('div');
+  div.className = 'msg ai';
+  div.innerHTML = '<div class="av">T</div><div class="action-card"><div class="ac-head">'+icon(c.icon,'sm')+'<b>'+esc(c.title)+'</b></div><div class="ac-body"><span class="ac-detail">'+esc(c.detail)+'</span><span class="tag lime">'+esc(c.meta||'Hecho')+'</span></div></div>';
+  log.appendChild(div); log.scrollTop = log.scrollHeight;
+}
+function normText(s){ return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,''); }
+function cap(s){ return s.charAt(0).toUpperCase()+s.slice(1); }
+function parseInterval(phrase){
+  const q = normText(phrase);
+  const m = q.match(/cada\s+(\d+)\s*(min|minuto|hora|hr)/);
+  if(m){ const n = parseInt(m[1],10); return /hora|hr/.test(m[2]) ? n*60 : n; }
+  if(q.includes('cada hora y media')) return 90;
+  if(q.includes('cada media hora')) return 30;
+  if(q.includes('cada hora')) return 60;
+  return 0;
+}
+function runAction(raw){
+  const q = normText(raw);
+  let m;
+  // Crear tarea
+  m = raw.match(/crea(?:r)?\s+(?:una\s+)?tarea[:\s]+(.+)/i) || raw.match(/agrega(?:r)?\s+(?:una\s+)?tarea[:\s]+(.+)/i) || raw.match(/nueva tarea[:\s]+(.+)/i);
+  if(m){
+    const title = cap(m[1].trim().replace(/\.$/,''));
+    if(window.__TAURI__){ taskCall('task_create', {title:title, desc:'Creada desde el chat', prio:'media', tag:'Chat'}); }
+    else { S.tasks.unshift({id:nextId(), title, desc:'Creada desde el chat', prio:'media', tag:'Chat', state:'pendiente'}); renderTasks(); buildNav(); }
+    return {text:'Listo, agregué la tarea «'+title+'» a tu lista con prioridad media. La ves en el módulo Tareas y en Inicio.',
+            card:{icon:'tareas', title:'Tarea creada', detail:title, meta:'Prioridad media'}};
+  }
+  // Crear hábito (explícito o con "Recuérdame…")
+  let habitName = null, meta = 1, unit = '', every = 0;
+  m = raw.match(/(?:crea|agrega|nuevo)\s+(?:un\s+)?h[aá]bito[:\s]+(.+)/i);
+  if(m){
+    habitName = m[1].trim().replace(/^de\s+/i,'').replace(/\.$/,'');
+    every = parseInterval(habitName);
+  }else{
+    m = raw.match(/recu[eé]rdame\s+(.+)/i);
+    if(m){
+      const phrase = m[1];
+      const vm = phrase.match(/(\d+)\s+([a-zA-Záéíóúñ]+)/);
+      if(vm){ meta = parseInt(vm[1],10); unit = vm[2].replace(/s$/,''); }
+      every = parseInterval(phrase);
+      habitName = /agua/i.test(phrase) ? 'Agua' : phrase.replace(/\b\d+\b.*$/,'').trim().slice(0,40);
+      if(!habitName) habitName = 'Recordatorio';
+    }
+  }
+  if(habitName){
+    const h = {id:nextId(), name:cap(habitName), time:'21:00', color:'lime', days:{}, meta:meta, unit:unit, every:every};
+    if(window.__TAURI__){
+      window.__TAURI__.core.invoke('habit_create', {name:h.name, time:h.time, color:h.color, meta:h.meta, unit:h.unit, every:h.every})
+        .then(applyHabitList).catch(e => console.error('habit_create', e));
+    }else{
+      S.habits.push(h);
+      renderHabits(); buildNav();
+    }
+    const detail = h.name + (meta>1 ? ' · '+meta+' '+(unit||'veces')+' al día' : '') + (every ? ' · aviso cada '+every+' min' : '');
+    return {text:'Hábito creado: «'+h.name+'»'+(every?', con aviso cada '+every+' minutos':'')+'. Lo gestionas en el módulo Hábitos.',
+            card:{icon:'habitos', title:'Hábito creado', detail:detail, meta:'Activo'}};
+  }
+  // Enfoque
+  m = q.match(/enfoque\s*(?:de)?\s*(\d+)\s*min/);
+  if(q.includes('enfoque') || q.includes('pomodoro') || q.includes('concentr')){
+    const min = m ? Math.min(240, Math.max(1, parseInt(m[1],10))) : 25;
+    setFocusMode(min, 'enfoque');
+    if(window.__TAURI__){ window.__TAURI__.core.invoke('focus_start', {minutes:min, kind:'enfoque'}).then(applyFocusTimer).catch(()=>{}); }
+    else if(!S.focus.running) $('#focusStart').click();
+    return {text:'Temporizador de enfoque iniciado por '+min+' minutos. Lo controlas en el módulo Enfoque; la isla dinámica te deja volver aquí en un toque.',
+            card:{icon:'enfoque', title:'Enfoque iniciado', detail:min+' minutos', meta:'En curso'}};
+  }
+  // Completar tarea por nombre aproximado
+  m = raw.match(/(?:completa|termina|marca)\s+(?:la tarea\s+)?(.+)/i);
+  if(m && !q.includes('habito')){
+    const needle = normText(m[1]);
+    const pend = S.tasks.filter(t => t.state!=='completada');
+    const t = pend.find(t => normText(t.title).includes(needle.slice(0,12)));
+    if(t){
+      setTaskState(t.id,'completada');
+      return {text:'Marqué como completada: «'+t.title+'». Te quedan '+pendingCount()+' pendientes.',
+              card:{icon:'tareas', title:'Tarea completada', detail:t.title, meta:'Completada'}};
+    }
+  }
+  return null;
+}
+function brain(raw){
+  const action = runAction(raw);
+  if(action) return action.text;
+  const q = normText(raw);
+  const pend = S.tasks.filter(t => t.state!=='completada');
+  if(q.includes('tarea') || q.includes('pendiente') || q.includes('que tengo que hacer')){
+    if(!pend.length) return 'No tienes tareas pendientes. Todo está completado.';
+    return 'Tienes '+pend.length+' tareas pendientes:\n'+pend.map((t,i)=> (i+1)+'. '+t.title+' ('+t.state+', prioridad '+t.prio+')').join('\n')+'\n\nPuedes decirme «crea una tarea: …» y la agrego por ti.';
+  }
+  if(q.includes('habito')){
+    const tk = todayKey(); const done = S.habits.filter(h=>h.days[tk]);
+    return 'Hoy llevas '+done.length+' de '+S.habits.length+' hábitos: '+(S.habits.map(h => (h.days[tk]?'✓ ':'○ ')+h.name+' (racha '+streakOf(h)+')').join(', ')||'sin hábitos todavía')+'.';
+  }
+  if(q.includes('correo') || q.includes('mail') || q.includes('mensaje')){
+    const u = unreadCount();
+    return 'Tienes '+u+' correo(s) sin leer en Recibidos'+(u?' — el más reciente es de '+S.mails.find(x=>x.folder==='recibidos'&&!x.read).from:'')+'. Ábrelos en el módulo Correo.';
+  }
+  if(q.includes('hora')) return 'Son las '+new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})+'.';
+  if(q.includes('fecha') || q.includes('que dia es')) return 'Hoy es '+new Date().toLocaleDateString('es-MX',{weekday:'long', day:'numeric', month:'long', year:'numeric'})+'.';
+  if(q.includes('modelo') || q.includes('gguf')) return 'El modelo activo es '+S.model+' (GGUF, ejecución local con Candle). Puedes cambiarlo en Ajustes: coloca el .gguf y su tokenizer.json en la carpeta de modelos y pulsa «Cargar»; se verifica su SHA-256 antes de usarlo.';
+  if(q.includes('isla')) return 'La isla dinámica es la píldora flotante de arriba: salta entre módulos sin abrir el menú. Con el botón de flecha (⤢) la sacas fuera de la ventana en una ventana real aparte, así sigue accesible aunque minimices o cierres Troko Desk.';
+  const nm = raw.match(/(?:me llamo|mi nombre es)\s+([A-Za-zÁÉÍÓÚÑáéíóúñ]+)/i);
+  if(nm){ S.settings.userName = cap(nm[1]); persist(); return 'Mucho gusto, '+S.settings.userName+'. Lo recordaré durante esta conversación.'; }
+  if(/como me llamo|cual es mi nombre/i.test(q)) return S.settings.userName ? 'Te llamas '+S.settings.userName+'.' : 'Aún no me has dicho tu nombre. Dime «me llamo …».';
+  if(q.includes('hola') || q.includes('buenas')) return 'Hola'+(S.settings.userName?', '+S.settings.userName:'')+'. Soy Troko, tu asistente local. Puedo crear tareas y hábitos, iniciar sesiones de enfoque y resumirte tu día. ¿Por dónde empezamos?';
+  if(q.includes('gracias')) return 'De nada. Todo queda en este equipo, nada sale de aquí.';
+  if(q.includes('ayuda') || q.includes('que puedes hacer') || q.includes('funciones')){
+    return 'Puedo ayudarte con esto:\n• «Crea una tarea: …» — la agrego a Tareas\n• «¿Qué tareas tengo pendientes?» — te las listo\n• «Completa <nombre>» — marco una tarea\n• «Crea un hábito: …» — lo agrego a Hábitos\n• «Inicia un enfoque de 25 minutos» — arranco el pomodoro\n• «¿Cómo van mis hábitos?» / «¿Tengo correos?» — resúmenes\n\nY el resto de módulos (Correo, Mi PC, Ajustes) funcionan desde la barra lateral o la isla dinámica.';
+  }
+  if(q.includes('resumen') || q.includes('mi dia') || q.includes('como voy')){
+    const tk = todayKey(); const done = S.habits.filter(h=>h.days[tk]).length;
+    return 'Resumen de hoy:\n• Tareas pendientes: '+pend.length+'\n• Hábitos: '+done+' de '+S.habits.length+' cumplidos\n• Sesiones de enfoque hoy: '+S.focus.sessions.filter(s=>s.day===tk && s.kind==='enfoque').length+'\n• Correos sin leer: '+unreadCount();
+  }
+  const fallback = [
+    'Entendido. Lo registro como nota de esta sesión. Si quieres, puedo convertirlo en tarea con «crea una tarea: '+raw.slice(0,40)+'».',
+    'Buena pregunta. En esta versión local respondo sobre tus tareas, hábitos, enfoque, correo y el equipo. Prueba con «ayuda» para ver todo lo que sé hacer.',
+    'Lo tomo en cuenta. Recuerda que también puedes pedirme: crear tareas, revisar pendientes, iniciar un pomodoro o resumir tu día.'
+  ];
+  return fallback[Math.floor(Math.random()*fallback.length)];
+}
+let chatBusy = false;
+function beginAiBubble(){
+  const log = $('#chatLog');
+  const div = document.createElement('div');
+  div.className = 'msg ai';
+  div.innerHTML = '<div class="av">T</div><div class="bubble"></div>';
+  const bubble = div.querySelector('.bubble');
+  log.appendChild(div); log.scrollTop = log.scrollHeight;
+  return {
+    set(t){ bubble.textContent = t; log.scrollTop = log.scrollHeight; },
+    remove(){ div.remove(); }
+  };
+}
+async function sendChat(){
+  if(chatBusy) return;
+  const ta = $('#chatText');
+  const text = ta.value.trim();
+  if(!text) return;
+  const history = (S.chat||[]).slice(-12).map(m => ({role:m.role, text:m.text}));
+  ta.value = ''; ta.style.height = 'auto';
+  addMsg('me', text, false);
+  chatBusy = true; $('#sendBtn').disabled = true;
+  showTyping();
+  let reply = null;
+  const action = runAction(text);
+  if(action){
+    hideTyping();
+    reply = action.text;
+    const tipo = action.card ? ({tareas:'TAREA', habitos:'HABITO', ajustes:'MODELO'}[action.card.icon] || 'TEXTO') : 'TEXTO';
+    addMsg('ai', reply, true, tipo, action.card || null);
+    if(action.card) addCard(action.card);
+  } else if(window.__TAURI__ && window.__TAURI__.core.Channel){
+    const ui = beginAiBubble();
+    try{
+      let acc = '';
+      const channel = new window.__TAURI__.core.Channel();
+      channel.onmessage = ev => {
+        if(ev.event === 'token'){ hideTyping(); acc += ev.text; ui.set(acc); }
+      };
+      await window.__TAURI__.core.invoke('ai_chat_stream', {message:text, history:history, temperature:S.settings.temp, onEvent:channel});
+      if(acc.trim()){
+        reply = acc;
+        S.chat.push({role:'ai', text:reply});
+        if(window.__TAURI__) window.__TAURI__.core.invoke('chat_append', {role:'ai', text:reply, tipo:null, metadatos:null}).catch(()=>{});
+        persist();
+      }else{
+        ui.remove();
+      }
+    }catch(e){
+      console.error('Streaming de IA falló', e);
+      ui.remove();
+    }
+  }
+  if(reply === null){
+    if(window.__TAURI__){
+      try{ reply = await window.__TAURI__.core.invoke('ai_chat', {message:text, history:history, temperature:S.settings.temp}); }
+      catch(e){ console.error('IA local no disponible; se usa el motor de reglas', e); reply = brain(text); }
+    }else{
+      reply = brain(text);
+    }
+    hideTyping();
+    addMsg('ai', reply, true);
+  }
+  speak(reply);
+  chatBusy = false; $('#sendBtn').disabled = false;
+  $('#chatText').focus();
+}
+$('#chatForm').addEventListener('submit', e => { e.preventDefault(); sendChat(); });
+$('#chatText').addEventListener('keydown', e => {
+  if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); sendChat(); }
+});
+$('#chatText').addEventListener('input', e => { const ta=e.target; ta.style.height='auto'; ta.style.height=Math.min(110, ta.scrollHeight)+'px'; });
+$('#chatNewBtn').addEventListener('click', async () => {
+  if(window.__TAURI__){
+    try{ applyChatState(await window.__TAURI__.core.invoke('conversation_create')); }
+    catch(e){ console.error('conversation_create', e); }
+    return;
+  }
+  S.chat = []; $('#chatLog').innerHTML = '';
+  addMsg('ai', 'Conversación nueva. Todo se procesa en local con '+S.model+'. ¿En qué te ayudo?', true);
+});
+function applyChatState(cs){
+  if(!cs) return;
+  S.chat = Array.isArray(cs.messages) ? cs.messages : [];
+  $('#chatLog').innerHTML = '';
+  if(S.chat.length) S.chat.forEach(m => paintMsg(m.role, m.text));
+  else paintMsg('ai', 'Conversación nueva. ¿En qué te ayudo?');
+  const sel = $('#chatConvSel');
+  if(sel && Array.isArray(cs.conversations)){
+    const cur = cs.active;
+    const opts = cs.conversations.filter(c => !c.archivada).map(c => '<option value="'+c.id+'"'+(c.id===cur?' selected':'')+'>'+esc(c.titulo)+' ('+c.mensajes+')</option>').join('');
+    const arch = cs.conversations.filter(c => c.archivada);
+    const archOpts = arch.length ? '<optgroup label="Archivadas">'+arch.map(c => '<option value="'+c.id+'"'+(c.id===cur?' selected':'')+'>'+esc(c.titulo)+' ('+c.mensajes+')</option>').join('')+'</optgroup>' : '';
+    sel.innerHTML = opts + archOpts;
+  }
+}
+async function refreshConversations(){
+  if(!window.__TAURI__) return;
+  try{ applyChatState(await window.__TAURI__.core.invoke('conversations_state')); }
+  catch(e){ console.error('conversations_state', e); }
+}
+$('#chatConvSel').addEventListener('change', async e => {
+  if(!window.__TAURI__) return;
+  try{ applyChatState(await window.__TAURI__.core.invoke('conversation_select', {id:+e.target.value})); }
+  catch(err){ console.error('conversation_select', err); }
+});
+$('#chatArchiveBtn').addEventListener('click', async () => {
+  const id = +$('#chatConvSel').value; if(!id) return;
+  if(!window.__TAURI__){ toast('Solo disponible en la app de escritorio'); return; }
+  try{
+    applyChatState(await window.__TAURI__.core.invoke('conversation_archive', {id:id, archived:true}));
+    toast('Conversación archivada');
+  }catch(e){ console.error('conversation_archive', e); }
+});
+$('#chatExportBtn').addEventListener('click', () => {
+  const txt = S.chat.map(m => (m.role==='me'?'Angel: ':'Troko: ')+m.text).join('\n\n');
+  downloadBlob(new Blob([txt], {type:'text/plain;charset=utf-8'}), 'conversacion-troko.txt');
+  toast('Conversación exportada');
+});
+/* Voz: dictado (Web Speech) y lectura (TTS) */
+function speak(text){
+  if(!S.settings.tts) return;
+  if(window.__TAURI__){ window.__TAURI__.core.invoke('voice_speak', {text:text}).catch(()=>{}); return; }
+  if(!('speechSynthesis' in window)) return;
+  try{ speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(text.replace(/\n/g,'. ')); u.lang='es-MX'; u.rate=1.02; speechSynthesis.speak(u); }catch(e){}
+}
+let voiceRecording = false;
+$('#micBtn').addEventListener('click', async () => {
+  if(window.__TAURI__){
+    try{
+      if(!voiceRecording){
+        await window.__TAURI__.core.invoke('voice_record_start');
+        voiceRecording = true;
+        $('#micBtn').classList.add('recording');
+        toast('Grabando… pulsa de nuevo para transcribir');
+      }else{
+        $('#micBtn').classList.remove('recording');
+        voiceRecording = false;
+        toast('Transcribiendo…');
+        const text = await window.__TAURI__.core.invoke('voice_record_stop');
+        if(text){ $('#chatText').value = text; $('#chatText').focus(); }
+        else toast('No se entendió el audio');
+      }
+    }catch(e){
+      voiceRecording = false; $('#micBtn').classList.remove('recording');
+      toast('Micrófono: '+String(e));
+    }
+    return;
+  }
+  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+  if(!SR){ toast('Este navegador no soporta dictado por voz'); return; }
+  const rec = new SR(); rec.lang='es-MX'; rec.interimResults=false;
+  $('#micBtn').classList.add('recording'); toast('Escuchando… habla ahora');
+  rec.onresult = e => { $('#chatText').value = e.results[0][0].transcript; $('#micBtn').classList.remove('recording'); sendChat(); };
+  rec.onerror = () => { $('#micBtn').classList.remove('recording'); toast('No se pudo usar el micrófono'); };
+  rec.onend = () => $('#micBtn').classList.remove('recording');
+  rec.start();
+});
+
+/* ---------------- AJUSTES + MODELOS ---------------- */
+let MODELS = [];
+let AI_READY = false;
+let MODELS_DIR = '';
+function fmtSize(bytes){
+  if(!bytes) return '—';
+  const gb = bytes/1073741824;
+  return gb >= 1 ? gb.toFixed(1)+' GB' : Math.max(1, Math.round(bytes/1048576))+' MB';
+}
+function renderModels(){
+  const list = $('#modelList');
+  if(!MODELS.length){
+    list.innerHTML = '<div class="empty">No hay modelos <b>.gguf</b> en la carpeta de modelos.<br/>Copia tu archivo .gguf y su <b>tokenizer.json</b> ahí y vuelve a abrir Ajustes.</div>';
+    return;
+  }
+  list.innerHTML = MODELS.map(m =>
+    '<div class="model-row'+(m.active?' sel':'')+'"><div class="mb"><b>'+esc(m.name)+'</b><span>'+fmtSize(m.size)+' · '+(m.hasTokenizer?'tokenizer.json ✓':'falta tokenizer.json')+'</span></div>'+
+    (m.active ? '<span class="tag lime">Activo</span>' : '<button class="btn small" data-load-model="'+esc(m.path)+'"'+(m.hasTokenizer?'':' disabled title="Falta tokenizer.json"')+'>Cargar</button>')+'</div>'
+  ).join('');
+  $$('#modelList [data-load-model]').forEach(b => b.addEventListener('click', () => loadModel(b.dataset.loadModel)));
+}
+async function refreshModels(){
+  if(!window.__TAURI__){ renderModels(); return; }
+  try{ MODELS = await window.__TAURI__.core.invoke('ai_list_models'); }catch(e){ MODELS = []; }
+  renderModels();
+}
+async function loadModel(path){
+  const log = $('#loadLog'); log.style.display='block'; log.innerHTML='';
+  const line = html => { log.innerHTML += (log.innerHTML?'\n':'') + html; log.scrollTop = log.scrollHeight; };
+  line('→ Validando archivo e integridad SHA-256…');
+  try{
+    const st = await window.__TAURI__.core.invoke('ai_load_model', {path:path});
+    line('→ Cargando pesos en memoria… <span class="ok">OK</span>');
+    line('<span class="ok">✓ Modelo activo: '+esc(st.model||'')+'</span>');
+    S.model = st.model || S.model;
+    applyAiStatus(st);
+    persist(); await refreshModels(); renderHome(); toast('Modelo activo: '+S.model);
+    addCard({icon:'ajustes', title:'Modelo instalado', detail:S.model, meta:'Activo'});
+  }catch(e){
+    line('<span style="color:var(--bad)">✗ '+esc(String(e))+'</span>');
+    toast('No se pudo cargar el modelo');
+  }
+}
+function applyAiStatus(st){
+  if(!st) return;
+  AI_READY = !!st.ready;
+  $('#sideStatus').textContent = st.ready ? 'Listo' : 'Sin modelo';
+  $('#sideModel').textContent = st.ready ? ('Modelo: '+st.model) : 'Carga un modelo en Ajustes';
+  const stm = $('#stModel'); if(stm) stm.textContent = st.ready ? ('✦ '+st.model) : 'Sin modelo';
+  $('#chatModelLine').textContent = st.ready ? (st.model+' (GGUF) · responde en este equipo, sin internet') : 'Sin modelo cargado · el chat usa el motor de reglas';
+  const hint = $('#modelDirHint'); if(hint && st.modelsDir) hint.textContent = 'Carpeta de modelos: '+st.modelsDir;
+  if(st.modelsDir) MODELS_DIR = st.modelsDir;
+}
+async function refreshAiStatus(){
+  if(!window.__TAURI__) return;
+  try{ applyAiStatus(await window.__TAURI__.core.invoke('ai_status')); }catch(e){}
+}
+async function autoloadModel(){
+  if(!window.__TAURI__) return;
+  try{
+    $('#sideStatus').textContent = 'Cargando…';
+    applyAiStatus(await window.__TAURI__.core.invoke('ai_autoload'));
+  }catch(e){ console.error('ai_autoload', e); refreshAiStatus(); }
+}
+function addRestartCard(path, name){
+  const log = $('#chatLog');
+  const div = document.createElement('div');
+  div.className = 'msg ai';
+  div.innerHTML = '<div class="av">T</div><div class="action-card"><div class="ac-head">'+icon('ajustes','sm')+'<b>Modelo nuevo listo</b></div><div class="ac-body"><span class="ac-detail">'+esc(name)+'</span></div><div style="display:flex;gap:8px;margin-top:10px"><button class="btn small primary" data-restart>Reiniciar ahora</button><button class="btn small ghost" data-later>Después</button></div></div>';
+  div.querySelector('[data-restart]').addEventListener('click', async e => {
+    const b = e.currentTarget; b.disabled = true; b.textContent = 'Reiniciando…';
+    await loadModel(path);
+    div.remove();
+  });
+  div.querySelector('[data-later]').addEventListener('click', () => { div.remove(); toast('Se aplicará al reiniciar la app o al pulsar Cargar'); });
+  log.appendChild(div); log.scrollTop = log.scrollHeight;
+}
+async function downloadModel(){
+  const url = $('#modelUrl').value.trim();
+  if(!url){ toast('Escribe la URL del modelo .gguf'); return; }
+  if(!(window.__TAURI__ && window.__TAURI__.core.Channel)){ toast('La descarga solo está disponible en la app de escritorio'); return; }
+  const log = $('#downloadLog'); log.style.display='block'; log.textContent='Conectando…';
+  const btn = $('#downloadModelBtn'); btn.disabled = true;
+  try{
+    const channel = new window.__TAURI__.core.Channel();
+    channel.onmessage = ev => {
+      if(ev.event === 'progress'){
+        const pct = ev.total ? Math.round(ev.downloaded/ev.total*100) : null;
+        log.textContent = 'Descargando… '+fmtSize(ev.downloaded)+(ev.total?(' / '+fmtSize(ev.total)+' ('+pct+'%)'):'');
+      }else if(ev.event === 'done'){
+        log.textContent = '✓ Descargado y verificado (SHA-256 '+String(ev.sha256).slice(0,12)+'…).';
+      }else if(ev.event === 'error'){
+        log.textContent = '✗ '+ev.message;
+      }
+    };
+    const info = await window.__TAURI__.core.invoke('ai_download_model', {url:url, onEvent:channel});
+    $('#modelUrl').value = '';
+    await refreshModels();
+    toast('Modelo descargado: '+info.name);
+    if(AI_READY) addRestartCard(info.path, info.name);
+  }catch(e){
+    log.textContent = '✗ '+String(e);
+    toast('No se pudo descargar el modelo');
+  }finally{ btn.disabled = false; }
+}
+$('#downloadModelBtn').addEventListener('click', downloadModel);
+$('#checkUpdatesBtn').addEventListener('click', async () => {
+  const log = $('#loadLog'); log.style.display='block'; log.textContent='Consultando catálogo…';
+  try{
+    const updates = await window.__TAURI__.core.invoke('ai_check_updates', {catalog:$('#catalogUrl').value.trim() || null});
+    log.innerHTML = updates.length
+      ? updates.map(u => (u.updateAvailable?'↑ ':'✓ ')+esc(u.name)+' · local '+esc(u.localVersion||'—')+' → '+esc(u.latestVersion)).join('\n')
+      : 'El catálogo no contiene modelos.';
+  }catch(e){ log.textContent = '✗ '+String(e); }
+});
+$('#checkModelsBtn').addEventListener('click', async () => {
+  const log = $('#loadLog'); log.style.display='block'; log.textContent='Comprobando integridad…';
+  try{
+    const checks = await window.__TAURI__.core.invoke('ai_check_integrity');
+    log.innerHTML = checks.length
+      ? checks.map(c => (c.ok?'✓ ':'✗ ')+esc(c.name)+' · '+(c.ok?'íntegro':('hash no coincide ('+esc(String(c.actual).slice(0,10))+'…)'))) .join('\n')
+      : 'No hay modelos registrados todavía.';
+  }catch(e){ log.textContent = '✗ '+String(e); }
+});
+
+/* ---------------- EULA + LICENCIA ---------------- */
+const EULA_HTML = '<p><b>Troko Desk</b> se entrega «tal cual», sin garantías. La licencia de uso es personal e intransferible.</p>'+
+  '<ul><li>No se permite descompilar, redistribuir ni extraer modelos o prompts internos.</li>'+
+  '<li>Los modelos de IA locales se rigen por sus propias licencias.</li>'+
+  '<li>Tus datos se guardan en este equipo; tú eres responsable de sus respaldos.</li>'+
+  '<li>Las respuestas de la IA pueden ser incorrectas: verifícalas antes de usarlas.</li></ul>'+
+  '<p>El texto completo está en <code>EULA.md</code> junto al proyecto.</p>';
+async function checkGate(){
+  if(!window.__TAURI__) return;
+  let st;
+  try{ st = await window.__TAURI__.core.invoke('gate_status'); }
+  catch(e){ console.error('gate_status', e); return; }
+  if(st.eulaAccepted && (!st.licenseRequired || st.licenseActive)){ $('#gateModal').classList.remove('open'); return; }
+  $('#gateModal').classList.add('open');
+  if(!st.eulaAccepted){
+    $('#gateTitle').textContent = 'Licencia de uso (EULA)';
+    $('#gateIntro').textContent = 'Lee y acepta la licencia de uso para continuar.';
+    $('#gateBody').innerHTML = EULA_HTML;
+    $('#gateLicense').style.display = 'none';
+    $('#gateAccept').textContent = 'Acepto la licencia';
+    $('#gateAccept').onclick = async () => {
+      try{ await window.__TAURI__.core.invoke('eula_accept'); checkGate(); }
+      catch(e){ console.error('eula_accept', e); }
+    };
+  }else{
+    $('#gateTitle').textContent = 'Activa tu licencia';
+    $('#gateIntro').textContent = 'Esta copia de Troko Desk necesita una licencia válida.';
+    $('#gateBody').innerHTML = '<p>Pega la clave que recibiste al registrar tu equipo.</p>'+(st.message ? '<p style="color:var(--bad)">'+esc(st.message)+'</p>' : '');
+    $('#gateLicense').style.display = 'block';
+    $('#gateAccept').textContent = 'Activar';
+    $('#gateAccept').onclick = async () => {
+      const token = $('#licenseInput').value.trim();
+      if(!token){ toast('Pega la clave de licencia'); return; }
+      try{ await window.__TAURI__.core.invoke('license_activate', {token:token}); $('#licenseInput').value=''; checkGate(); }
+      catch(e){ $('#gateBody').innerHTML = '<p style="color:var(--bad)">'+esc(String(e))+'</p>'; }
+    };
+  }
+}
+
+/* ---------------- SISTEMA, VOZ Y PRIVACIDAD ---------------- */
+async function initSystemSettings(){
+  if(!window.__TAURI__) return;
+  try{ $('#setAutostart').checked = await window.__TAURI__.core.invoke('autostart_get'); }catch(e){}
+  try{
+    const inputs = await window.__TAURI__.core.invoke('voice_inputs');
+    const current = await window.__TAURI__.core.invoke('config_get', {key:'voice_device'});
+    $('#voiceDeviceSel').innerHTML = '<option value="">Predeterminado del sistema</option>'+inputs.map(n=>'<option value="'+esc(n)+'"'+(n===current?' selected':'')+'>'+esc(n)+'</option>').join('');
+    const lang = await window.__TAURI__.core.invoke('config_get', {key:'voice_language'});
+    if(lang) $('#voiceLangSel').value = lang;
+  }catch(e){ console.error('voz config', e); }
+  checkPinGate();
+}
+$('#setAutostart').addEventListener('change', async e => {
+  if(!window.__TAURI__) return;
+  try{
+    const enabled = await window.__TAURI__.core.invoke('autostart_set', {enabled:e.target.checked});
+    e.target.checked = enabled;
+    toast(enabled ? 'Se abrirá al iniciar el equipo' : 'Inicio automático desactivado');
+  }catch(err){ toast('No se pudo cambiar: '+String(err)); }
+});
+$('#voiceDeviceSel').addEventListener('change', e => {
+  if(!window.__TAURI__) return;
+  window.__TAURI__.core.invoke('config_set', {key:'voice_device', value:e.target.value}).then(()=>toast('Micrófono guardado')).catch(()=>{});
+});
+$('#voiceLangSel').addEventListener('change', e => {
+  if(!window.__TAURI__) return;
+  window.__TAURI__.core.invoke('config_set', {key:'voice_language', value:e.target.value}).catch(()=>{});
+});
+$('#pinSaveBtn').addEventListener('click', async () => {
+  const pin = $('#pinInput').value.trim();
+  if(pin.length < 4){ toast('El PIN debe tener al menos 4 caracteres'); return; }
+  try{ await window.__TAURI__.core.invoke('pin_set', {pin:pin}); $('#pinInput').value=''; toast('PIN guardado'); }
+  catch(e){ toast('No se pudo guardar el PIN'); }
+});
+$('#pinRemoveBtn').addEventListener('click', async () => {
+  try{ await window.__TAURI__.core.invoke('pin_set', {pin:''}); toast('PIN eliminado'); }catch(e){}
+});
+$('#openModelsBtn').addEventListener('click', () => { if(MODELS_DIR) window.__TAURI__.core.invoke('open_path', {path:MODELS_DIR}).catch(()=>{}); });
+$('#openDataBtn').addEventListener('click', () => { if(MODELS_DIR) window.__TAURI__.core.invoke('open_path', {path:MODELS_DIR.replace(/[\\/]models[\\/]?$/,'')}).catch(()=>{}); });
+async function checkPinGate(){
+  if(!window.__TAURI__) return;
+  let has = false;
+  try{ has = await window.__TAURI__.core.invoke('pin_status'); }catch(e){ return; }
+  if(!has) return;
+  $('#pinModal').classList.add('open');
+  setTimeout(()=>$('#pinUnlockInput').focus(), 60);
+  $('#pinUnlockBtn').onclick = async () => {
+    try{
+      if(await window.__TAURI__.core.invoke('pin_check', {pin:$('#pinUnlockInput').value})){
+        $('#pinModal').classList.remove('open'); $('#pinUnlockInput').value='';
+      }else{ toast('PIN incorrecto'); }
+    }catch(e){ toast('No se pudo verificar el PIN'); }
+  };
+}
+$('#setTheme').addEventListener('change', e => { S.settings.light = e.target.checked; document.body.classList.toggle('light', e.target.checked); drawChart(); });
+$('#setIsland').addEventListener('change', e => { S.settings.islandExpanded = e.target.checked; $('#island').classList.toggle('expanded', e.target.checked); });
+$('#setSound').addEventListener('change', e => { S.settings.sound = e.target.checked; });
+$('#setTTS').addEventListener('change', e => { S.settings.tts = e.target.checked; if(e.target.checked) speak('Voz activada'); });
+$('#setTemp').addEventListener('input', e => {
+  S.settings.temp = +e.target.value;
+  $('#tempVal').textContent = S.settings.temp.toFixed(1)+' · '+(S.settings.temp<0.4?'precisa':S.settings.temp<1?'equilibrada':'creativa');
+});
+$('#resetBtn').addEventListener('click', async () => {
+  stopFocusTimer();
+  const keepSettings = S.settings;
+  S = seedState(); S.settings = keepSettings;
+  if(window.__TAURI__) await seedDatabase();
+  buildNav(); renderTasks(); renderHabits(); renderFocus(); renderMail(); renderModels(); renderHome();
+  $('#chatLog').innerHTML=''; bootChat();
+  persist();
+  toast('Datos de demostración restablecidos');
+});
+
+/* ---------------- RESPALDO: exportar / importar JSON ---------------- */
+$('#exportBtn').addEventListener('click', () => {
+  const data = snapshot();
+  data.exportedAt = new Date().toISOString();
+  downloadBlob(new Blob([JSON.stringify(data, null, 2)], {type:'application/json;charset=utf-8'}), 'troko-desk-respaldo.json');
+  toast('Respaldo exportado en JSON');
+});
+$('#importBtn').addEventListener('click', () => $('#importFile').click());
+$('#importFile').addEventListener('change', e => {
+  const file = e.target.files && e.target.files[0];
+  e.target.value = '';
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = async () => {
+    try{
+      const d = JSON.parse(String(reader.result||''));
+      if(!d || !Array.isArray(d.tasks) || !Array.isArray(d.habits) || !Array.isArray(d.mails) || !Array.isArray(d.chat)) throw new Error('formato');
+      stopFocusTimer();
+      if(!applyStored(d)) throw new Error('formato');
+      applySettingsUI(true);
+      buildNav(); renderHome(); renderTasks(); renderHabits(); renderFocus(); renderMail(); renderModels();
+      if(window.__TAURI__) await seedDatabase();
+      $('#chatLog').innerHTML = ''; bootChat();
+      go(MODULES.some(m => m.id===S.view) ? S.view : 'inicio');
+      persist();
+      toast('Respaldo importado: tus datos fueron restaurados');
+    }catch(err){
+      toast('Ese archivo no es un respaldo válido de Troko Desk');
+    }
+  };
+  reader.onerror = () => toast('No se pudo leer el archivo');
+  reader.readAsText(file);
+});
+
+/* ---------------- DESCARGAS: manual y .zip ---------------- */
+function downloadBlob(blob, name){
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+const MANUAL_MD = [
+'# Manual de Troko Desk v1.1.0','',
+'Asistente de escritorio 100 % local: Inicio, Chat, Tareas, Hábitos, Enfoque, Correo, Mi PC y Ajustes, con isla dinámica flotante.','',
+'## 1. Cómo abrirlo','',
+'1. Descomprime `troko-desk.zip`.','2. Abre `index.html` en Chrome o Edge (doble clic). No necesita internet ni instalación.','3. Todo funciona al momento: los datos se guardan en el equipo (SQLite en la app de escritorio; localStorage en navegador) y se conservan al cerrar y volver a abrir.','',
+'## 2. La isla dinámica','',
+'- Es la píldora flotante de la parte superior: un toque salta a Inicio, Chat, Tareas, Hábitos, Enfoque, Correo, Mi PC o Ajustes.','- Se puede **arrastrar** a cualquier esquina de la pantalla.','- Botón de flecha (⤢): saca la isla **fuera de la ventana** en una ventana real aparte, arriba y centrada. Sigue visible aunque minimices o cierres Troko Desk, y al tocar un módulo la ventana principal salta a ese módulo. Si el navegador bloquea la ventana, permite las ventanas emergentes para este sitio y vuelve a pulsar ⤢.','- En Ajustes puedes dejarla expandida (con los nombres de los módulos).','- En la versión de escritorio (Tauri) la isla es una segunda ventana `always_on_top` sin bordes; ver `LEEME-tauri.md` dentro del zip.','',
+'## 3. Chat (fallas corregidas)','',
+'La versión anterior fallaba al enviar. Ahora: Enter envía, Mayús+Enter hace salto de línea, el botón de envío se bloquea mientras Troko responde, hay indicador de escritura y la respuesta llega con efecto de tecleo. El botón de micrófono dicta por voz (si el navegador lo permite).','',
+'Comandos que sí ejecuta:','- «Crea una tarea: …» · «Crea un hábito: …»','- «¿Qué tareas tengo pendientes?» · «Completa <nombre>»','- «Inicia un enfoque de 25 minutos»','- «¿Cómo van mis hábitos?» · «¿Tengo correos?» · «Resumen» · «Ayuda»','',
+'## 4. Tareas','Crear con el formulario o desde el chat. Cada tarea tiene estado (pendiente / en progreso / completada), prioridad y etiqueta. Filtros por estado y borrado de completadas.','',
+'## 5. Hábitos','Crear con hora de recordatorio: la app avisa cuando llega la hora si el hábito no está marcado. Marca «Hecho hoy», revisa la semana y la racha de días.','',
+'## 6. Correo','Bandeja local: leer, destacar, responder, mover a papelera, redactar, guardar borradores y buscar. Con **«Agregar cuenta»** añades un correo nuevo (nombre + dirección) sin pasos extra: queda guardado, aparece en el selector de la bandeja y puedes redactar y enviar (en local) desde la cuenta que elijas, que aparece como remitente.','',
+'## 7. Enfoque','Pomodoro 25/5/15/50 o minutos personalizados, con anillo de progreso, aviso sonoro, historial de sesiones y tarea vinculada.','',
+'## 8. Mi PC','Muestra núcleos, memoria, cuota de almacenamiento y batería que el navegador expone. La carga de CPU es una curva simulada: el navegador no da la real. En Tauri se lee con el crate `sysinfo` (la temperatura no está disponible en Windows con ese crate).','',
+'## 9. Ajustes y modelo GGUF','En Ajustes ves los modelos .gguf que haya en la carpeta de modelos. Pulsa «Cargar»: se verifica la integridad SHA-256 y el modelo se ejecuta en tu equipo con Candle (Qwen2/Llama). Necesita el archivo tokenizer.json junto al modelo. También puedes pegar la URL de un .gguf y pulsar «Descargar» (con progreso y verificación); si ya hay un modelo activo aparecerá «Reiniciar ahora» o «Después». Modelo de prueba recomendado: Qwen2.5-0.5B-Instruct Q4_K_M. Hardware: 8 GB de RAM mínimo; 16 GB recomendado.','',
+'## 9 bis. Respaldo de datos','Todo se guarda solo en este equipo. En Ajustes → «Respaldo de datos» puedes **Exportar respaldo (JSON)** para descargar una copia con todo (tareas, hábitos, sesiones, chat, correos y ajustes) e **Importar respaldo** para restaurarla desde ese archivo cuando quieras.','',
+'## 10. Pasar a app de escritorio (Tauri v2)','1. Instala Rust y Node.js.','2. `npm create tauri-app@latest troko-desk` y copia esta carpeta como interfaz.','3. Agrega los crates `llama-cpp-2`, `whisper-rs`, `sqlx` (SQLite), `sysinfo` y `keyring`.','4. Crea la ventana de la isla con `WebviewWindowBuilder` + `always_on_top(true)` y `decorations(false)`.','5. `npm run tauri build` genera el instalador.','',
+'---','Troko Desk v1.1.0 · 100 % local · Sin telemetría'
+].join('\n');
+const MANUAL_HTML = [
+'<h4>1 · Cómo abrirlo</h4><p>Descomprime el <b>.zip</b> y abre <code>index.html</code> en Chrome o Edge. Sin internet y sin instalación: todo funciona al momento y los datos se guardan en el equipo (base SQLite local; en navegador, <code>localStorage</code>), así que se conservan al cerrar y volver a abrir.</p>',
+'<h4>2 · La isla dinámica (también fuera de la ventana)</h4><ul><li>Un toque salta a <b>Inicio, Chat, Tareas, Hábitos, Enfoque, Correo, Mi PC o Ajustes</b>.</li><li><b>Arrástrala</b> a cualquier esquina.</li><li>El botón <b>⤢</b> la saca <b>fuera de la ventana</b> en una ventana real aparte: sigue visible aunque minimices o cierres Troko Desk, y desde ahí sigues cambiando de módulo en la ventana principal. Si el navegador la bloquea, permite las ventanas emergentes para este sitio.</li><li>En Ajustes puedes dejarla expandida, con los nombres visibles.</li></ul>',
+'<h4>3 · Chat corregido</h4><p><span class="kbd">Enter</span> envía y <span class="kbd">Mayús+Enter</span> hace salto de línea. El envío ya no se traba: hay indicador de escritura y bloqueo anti-doble-envío. Comandos reales: <b>«Crea una tarea: …»</b>, <b>«Completa …»</b>, <b>«Inicia un enfoque de 25 minutos»</b>, <b>«¿Cómo van mis hábitos?»</b>, <b>«Resumen»</b>, <b>«Ayuda»</b>. El micrófono dicta por voz si el navegador lo permite.</p>',
+'<h4>4 · Tareas</h4><p>Formulario o desde el chat. Estados pendiente / en progreso / completada, prioridad, etiquetas, filtros y borrado de completadas.</p>',
+'<h4>5 · Hábitos</h4><p>Cada hábito tiene hora de recordatorio: la app avisa cuando llega si aún no lo marcas. Vista de semana y racha de días.</p>',
+'<h4>6 · Enfoque</h4><p>Pomodoro 25/5/15/50 o minutos personalizados, anillo de progreso, aviso sonoro, historial y tarea vinculada.</p>',
+'<h4>7 · Correo</h4><p>Bandeja local: leer, destacar, responder, papelera, borradores, enviados y buscador. Pulsa <b>«Agregar cuenta»</b> para añadir un correo nuevo (nombre + dirección): queda guardado, aparece en el selector de la bandeja y puedes redactar y enviar desde la cuenta activa, que aparece como remitente.</p>',
+'<h4>8 · Mi PC</h4><p>Núcleos, memoria, almacenamiento y batería reales que expone el navegador. La curva de CPU es simulada (el navegador no da la carga real); en Tauri se lee con <code>sysinfo</code>.</p>',
+'<h4>9 · Ajustes y modelo</h4><p>Los modelos .gguf de la carpeta de modelos aparecen en Ajustes: «Cargar» verifica el SHA-256 y ejecuta el modelo con Candle (necesita tokenizer.json junto al .gguf); también puedes pegar la URL de un .gguf y pulsar «Descargar». También: tema claro, isla expandida, sonido, voz TTS y temperatura. Y en <b>Respaldo de datos</b> puedes exportar un JSON con todo tu Troko Desk o importar uno para restaurarlo.</p>',
+'<h4>10 · Versión de escritorio</h4><p>El .zip incluye <code>LEEME-tauri.md</code> con los pasos para empaquetarlo con Tauri v2 (llama.cpp, Whisper, SQLite) y la isla como ventana <code>always_on_top</code>.</p>'
+].join('');
+$('#manualBody').innerHTML = MANUAL_HTML;
+function openManual(){ $('#manualModal').classList.add('open'); }
+$('#manualBtnSide').addEventListener('click', openManual);
+$('#openManualBtn2').addEventListener('click', openManual);
+$('#dlManualBtn').addEventListener('click', () => { downloadBlob(new Blob([MANUAL_MD],{type:'text/markdown;charset=utf-8'}), 'MANUAL-troko-desk.md'); toast('Manual descargado'); });
+$('#dlManualBtn2').addEventListener('click', () => { downloadBlob(new Blob([MANUAL_MD],{type:'text/markdown;charset=utf-8'}), 'MANUAL-troko-desk.md'); toast('Manual descargado'); });
+$('#dlZipBtn').addEventListener('click', async () => {
+  if(typeof JSZip === 'undefined'){ toast('Sin conexión para generar el .zip: descarga el manual y copia esta página'); return; }
+  toast('Generando el paquete .zip…');
+  const zip = new JSZip();
+  const standalone = '<!doctype html><html lang="es"><head><meta charset="utf-8"/><title>Troko Desk</title></head><body style="font-family:system-ui;background:#0a111f;color:#eef3fb;display:grid;place-items:center;height:100vh;margin:0"><div style="max-width:520px;text-align:center;padding:24px"><h1>Troko Desk</h1><p>Este paquete se genera desde la app abierta. Abre la versión completa de Troko Desk (la página desde la que descargaste este zip) para usar los 8 módulos y la isla dinámica.</p><p style="color:#93a5c4">Lee MANUAL.md para el paso a paso y LEEME-tauri.md para la versión de escritorio.</p></div></body></html>';
+  zip.file('troko-desk/index.html', standalone);
+  zip.file('troko-desk/MANUAL.md', MANUAL_MD);
+  zip.file('troko-desk/LEEME-tauri.md', [
+    '# Troko Desk — versión de escritorio (Tauri v2)','',
+    'La página web es la interfaz completa. Para convertirla en app de Windows con IA local real:','',
+    '1. Instala Rust (rustup) y Node.js 20+.','2. `npm create tauri-app@latest troko-desk -- --template vanilla`','3. Sustituye `src/` por la interfaz de Troko Desk.','4. En `src-tauri/Cargo.toml` agrega: `candle-core`, `candle-nn`, `candle-transformers`, `tokenizers`, `whisper-rs`, `sqlx` (sqlite), `sysinfo`, `keyring`, `sha2`.','5. Isla dinámica como ventana aparte: `WebviewWindowBuilder::new(app, "isla", WebviewUrl::App("isla.html"))` con `.always_on_top(true).decorations(false).transparent(true)`. Así vive fuera de la ventana principal y sobrevive a minimizarla.','6. Flujo de modelo: colocar el .gguf y su tokenizer.json en la carpeta de modelos, verificar SHA-256, cargar con candle y solo entonces marcar el anterior como eliminado.','7. Correo real: crate `imap` + `lettre` (SMTP); contraseña en el llavero del sistema con `keyring`.','8. Compila: `npm run tauri build`.','',
+    'Hardware mínimo: 8 GB RAM · 4 GB libres. Recomendado: 16 GB RAM. Modelo base: Qwen2.5-3B-Instruct Q4_K_M.'
+  ].join('\n'));
+  zip.file('troko-desk/estructura.txt', [
+    'troko-desk/','  index.html   → la app (interfaz completa, generada desde la propia app)','  MANUAL.md    → manual de uso paso a paso','  LEEME-tauri.md → cómo empaquetarla como app de escritorio','',
+    'Módulos: Inicio · Chat · Tareas · Hábitos · Enfoque · Correo · Mi PC · Ajustes','Isla dinámica: integrada, arrastrable y externa (ventana real aparte / always_on_top en Tauri).'
+  ].join('\n'));
+  const blob = await zip.generateAsync({type:'blob'});
+  downloadBlob(blob, 'troko-desk.zip');
+  toast('troko-desk.zip descargado');
+});
+
+/* ---------------- ISLA DINÁMICA ---------------- */
+const island = $('#island');
+let islandDragged = false;
+(function makeDraggable(){
+  let sx=0, sy=0, ox=0, oy=0, dragging=false, moved=false;
+  island.addEventListener('pointerdown', e => {
+    moved = false;
+    if(ISLAND_CONTEXT) return;
+    if(e.target.closest('button')) return;
+    dragging = true;
+    const r = island.getBoundingClientRect();
+    island.style.left = r.left+'px'; island.style.top = r.top+'px'; island.style.transform = 'none';
+    sx = e.clientX; sy = e.clientY; ox = r.left; oy = r.top;
+    island.setPointerCapture(e.pointerId);
+  });
+  island.addEventListener('pointermove', e => {
+    if(!dragging) return;
+    const dx = e.clientX-sx, dy = e.clientY-sy;
+    if(Math.abs(dx)+Math.abs(dy) > 5) moved = true;
+    island.style.left = Math.min(innerWidth-60, Math.max(-40, ox+dx))+'px';
+    island.style.top = Math.min(innerHeight-60, Math.max(0, oy+dy))+'px';
+  });
+  island.addEventListener('pointerup', () => {
+    if(dragging){
+      islandDragged = moved;
+      setTimeout(() => islandDragged = false, 60);
+    }
+    dragging = false;
+  });
+  island.addEventListener('pointercancel', () => { dragging = false; });
+  island.addEventListener('dblclick', e => {
+    if(ISLAND_CONTEXT) return;
+    if(e.target.closest('button')) return;
+    island.classList.toggle('mini');
+  });
+})();
+$('#islandExpand').addEventListener('click', () => island.classList.remove('mini'));
+/* Isla fuera de la ventana: ventana real del navegador en modo isla sola (#island).
+   Esa ventana es independiente: sigue visible aunque la principal se minimice o se cierre. */
+const ISLAND_ONLY = ISLAND_CONTEXT;
+function islandUrl(){ return location.href.split('#')[0] + '#island'; }
+async function openIslandWindow(){
+  if(window.__TAURI__){
+    try{ await window.__TAURI__.core.invoke('show_island'); return; }
+    catch(e){ /* si el comando falla, se usa window.open como respaldo */ }
+  }
+  const w = 780;
+  const left = Math.max(0, Math.round(((screen.width || w) - w) / 2));
+  const win = window.open(islandUrl(), 'troko-island', 'width='+w+',height=64,top=8,left='+left);
+  if(!win){
+    toast('Permite las ventanas emergentes para este sitio y vuelve a pulsar ⤢');
+    return;
+  }
+  try{ win.focus(); }catch(e){}
+  toast('Isla abierta en su propia ventana: sigue visible aunque minimices o cierres Troko Desk');
+}
+$('#islandPop').addEventListener('click', openIslandWindow);
+$('#pipBtnSide').addEventListener('click', openIslandWindow);
+async function shutdownApp(){
+  if(!window.__TAURI__){ window.close(); return; }
+  try{
+    await Promise.race([
+      window.__TAURI__.core.invoke('app_shutdown'),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 2500))
+    ]);
+  }catch(e){
+    window.__TAURI__.core.invoke('quit_app').catch(()=>{});
+  }
+}
+$('#quitBtnSide').addEventListener('click', shutdownApp);
+
+/* ---------------- MODO ISLA SOLA (#island) ---------------- */
+function navigateFromIsland(view){
+  try{ localStorage.setItem('troko-navigate', JSON.stringify({view:view, ts:Date.now()})); }catch(e){}
+  try{ if(window.opener) window.opener.focus(); }catch(e){}
+  if(window.__TAURI__){
+    try{ window.__TAURI__.event.emit('troko-navigate', {view:view}); }catch(e){}
+    try{ window.__TAURI__.core.invoke('show_main'); }catch(e){}
+  }
+  $$('#islandBtns .isl-btn').forEach(b => b.classList.toggle('active', b.dataset.view===view));
+}
+/* ================= DOCK FLOTANTE (isla externa) ================= */
+let DOCK_EDGE = 'top';
+let dockPanelView = null;
+let dockMailOpen = null;
+let dockChatNote = '';
+
+function dpStat(k, v){ return '<div class="dp-stat"><span>'+k+'</span><b>'+esc(String(v))+'</b></div>'; }
+function applyDockInfo(info){
+  if(!info) return;
+  if(info.edge) DOCK_EDGE = info.edge;
+  document.body.classList.remove('dock-top','dock-bottom','dock-left','dock-right');
+  document.body.classList.add('dock-'+DOCK_EDGE);
+}
+async function dockApply(panel){
+  if(!window.__TAURI__) return;
+  try{ applyDockInfo(await window.__TAURI__.core.invoke('dock_apply', {edge:DOCK_EDGE, panel:!!panel})); }
+  catch(e){ console.error('dock_apply', e); }
+}
+async function openDockPanel(view){
+  if(dockPanelView === view){ await closeDockPanel(); return; }
+  const wasOpen = !!dockPanelView;
+  dockPanelView = view; dockMailOpen = null;
+  if(!wasOpen) await dockApply(true);
+  $('#dockPanel').hidden = false;
+  renderDockPanel(view);
+}
+async function closeDockPanel(){
+  dockPanelView = null; dockMailOpen = null;
+  $('#dockPanel').hidden = true;
+  $('#dockPanel').innerHTML = '';
+  await dockApply(false);
+}
+function dockOpenApp(){ if(window.__TAURI__) window.__TAURI__.core.invoke('show_main').catch(()=>{}); }
+async function dockSendChat(){
+  const input = $('#dpChatText'); if(!input) return;
+  const text = input.value.trim(); if(!text) return;
+  input.value = '';
+  dockChatNote = '';
+  const history = (S.chat||[]).slice(-10).map(m => ({role:m.role, text:m.text}));
+  S.chat.push({role:'me', text:text});
+  if(window.__TAURI__) window.__TAURI__.core.invoke('chat_append', {role:'me', text:text, tipo:null, metadatos:null}).catch(()=>{});
+  renderDockPanel('chat');
+  let reply = null;
+  if(window.__TAURI__){
+    try{
+      reply = await Promise.race([
+        window.__TAURI__.core.invoke('ai_chat', {message:text, history:history, temperature:S.settings.temp}),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('La IA tardó demasiado en responder')), 90000))
+      ]);
+    }catch(e){ console.error('mini chat IA', e); dockChatNote = 'IA local no disponible: '+String(e); }
+  }
+  if(reply === null || reply === undefined || reply === ''){
+    try{ reply = brain(text); }catch(e){ reply = 'No pude procesar el mensaje.'; }
+  }
+  S.chat.push({role:'ai', text:String(reply)});
+  if(window.__TAURI__) window.__TAURI__.core.invoke('chat_append', {role:'ai', text:String(reply), tipo:null, metadatos:null}).catch(()=>{});
+  renderDockPanel('chat');
+}
+function renderDockPanel(view){
+  const panel = $('#dockPanel'); if(!panel) return;
+  const head = title => '<div class="dp-head"><b>'+title+'</b><button class="icon-btn" id="dpClose" title="Cerrar">✕</button></div>';
+  let html = '';
+  if(view==='inicio'){
+    const tk = todayKey();
+    const pend = S.tasks.filter(t=>t.state!=='completada').length;
+    const doneH = S.habits.filter(h=>h.days[tk]).length;
+    const mins = S.focus.sessions.filter(s=>s.day===tk&&s.kind==='enfoque').reduce((a,s)=>a+(s.min||0),0);
+    html = head('Inicio')+'<div class="dp-body">'+dpStat('Tareas pendientes', pend)+dpStat('Hábitos hoy', doneH+'/'+S.habits.length)+dpStat('Enfoque hoy', mins+' min')+dpStat('Correos sin leer', unreadCount())+'<button class="btn primary" id="dpOpenApp" style="justify-content:center">Abrir Troko Desk</button></div>';
+  }else if(view==='chat'){
+    const msgs = (S.chat||[]).slice(-20);
+    html = head('Chat')+'<div class="dp-body"><div class="dp-chat" id="dpChatLog">'+(msgs.length? msgs.map(m => '<div class="dp-msg '+(m.role==='me'?'me':'ai')+'">'+esc(m.text)+'</div>').join('') : '<div class="dp-empty">Escribe a Troko.</div>')+'</div>'+(dockChatNote?'<div class="dp-empty" style="color:var(--bad);text-align:left">'+esc(dockChatNote)+'</div>':'')+'<form class="dp-form" id="dpChatForm"><input type="text" id="dpChatText" placeholder="Mensaje…" autocomplete="off" /><button class="btn primary small" type="submit">Enviar</button></form></div>';
+  }else if(view==='tareas'){
+    const list = S.tasks.filter(t=>t.state!=='completada');
+    html = head('Tareas')+'<div class="dp-body">'+(list.length? list.map(t => '<div class="dp-row"><span class="prio '+t.prio+'">'+t.prio+'</span><span class="grow">'+esc(t.title)+'</span><button class="btn small" data-dp-done="'+t.id+'" title="Completar">✓</button></div>').join('') : '<div class="dp-empty">Sin pendientes.</div>')+'<form class="dp-form" id="dpTaskForm"><input type="text" id="dpTaskTitle" placeholder="Nueva tarea…" /><button class="btn primary small" type="submit">+</button></form></div>';
+  }else if(view==='habitos'){
+    html = head('Hábitos')+'<div class="dp-body">'+(S.habits.length? S.habits.map(h => { const done=h.days[todayKey()]||0, meta=h.meta||1; return '<div class="dp-row"><span class="grow">'+esc(h.name)+'</span><span class="tag '+(done>=meta?'lime':'')+'">'+done+'/'+meta+'</span><button class="btn small primary" data-dp-habit="'+h.id+'">+1</button></div>'; }).join('') : '<div class="dp-empty">Sin hábitos.</div>')+'</div>';
+  }else if(view==='enfoque'){
+    const F = S.focus;
+    html = head('Enfoque')+'<div class="dp-body"><div id="dpTime">'+fmtTime(F.left)+'</div><div style="text-align:center;color:var(--muted);font-size:12.5px">'+(F.running?'En curso':(F.left<F.total?'En pausa':'Listo'))+' · '+(F.kind==='enfoque'?'Enfoque':'Descanso')+'</div>'+
+      '<div class="dp-actions" style="flex-wrap:wrap">'+[25,5,15,50].map(m=>'<button class="chip" data-dp-min="'+m+'" data-dp-kind="'+((m===5||m===15)?'descanso':'enfoque')+'">'+m+' min</button>').join('')+'</div>'+
+      '<div class="dp-form"><input type="number" id="dpCustomMin" min="1" max="240" value="30" /><button class="btn small" id="dpUseCustom">Usar</button></div>'+
+      '<div class="dp-actions"><button class="btn primary" id="dpFocusToggle">'+(F.running?'Pausar':'Iniciar')+'</button><button class="btn" id="dpFocusReset">Reiniciar</button></div></div>';
+  }else if(view==='correo'){
+    const list = folderMails('recibidos');
+    const open = dockMailOpen ? S.mails.find(m=>m.id===dockMailOpen) : null;
+    html = head('Correo')+'<div class="dp-body">'+(open
+      ? '<button class="btn small" id="dpMailBack">← Volver</button><div style="font-weight:800">'+esc(open.subj)+'</div><div style="color:var(--muted);font-size:12px">'+esc(open.from)+'</div><div style="white-space:pre-wrap;font-size:12.5px;line-height:1.6">'+esc(open.body)+'</div>'
+      : (list.length? list.map(m => '<div class="dp-row" data-dp-mail="'+m.id+'" style="cursor:pointer"><div class="grow"><div style="font-weight:700">'+esc(m.from)+'</div><div style="font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+esc(m.subj)+'</div></div>'+(m.read?'':'<span class="tag lime">nuevo</span>')+'</div>').join('') : '<div class="dp-empty">Sin correos.</div>'))+'</div>';
+  }else if(view==='mipc'){
+    html = head('Mi PC')+'<div class="dp-body" id="dpPcBody"><div class="dp-empty">Leyendo…</div></div>';
+  }else if(view==='ajustes'){
+    html = head('Ajustes')+'<div class="dp-body">'+dpStat('Modelo', S.model)+dpStat('Versión', 'v1.1.0')+
+      '<div class="dp-row"><span class="grow">Tema claro</span><label class="switch"><input type="checkbox" id="dpTheme" '+(S.settings.light?'checked':'')+' /><span class="tr"></span></label></div>'+
+      '<div class="dp-row"><span class="grow">Respuestas por voz</span><label class="switch"><input type="checkbox" id="dpTts" '+(S.settings.tts?'checked':'')+' /><span class="tr"></span></label></div>'+
+      '<button class="btn primary" id="dpOpenApp2" style="justify-content:center">Abrir Troko Desk</button></div>';
+  }
+  panel.innerHTML = html;
+  const closeBtn = $('#dpClose'); if(closeBtn) closeBtn.addEventListener('click', closeDockPanel);
+
+  if(view==='inicio'){
+    const b = $('#dpOpenApp'); if(b) b.addEventListener('click', dockOpenApp);
+  }else if(view==='chat'){
+    const form = $('#dpChatForm'); if(form) form.addEventListener('submit', e => { e.preventDefault(); dockSendChat(); });
+    const log = $('#dpChatLog'); if(log) log.scrollTop = log.scrollHeight;
+  }else if(view==='tareas'){
+    $$('#dockPanel [data-dp-done]').forEach(b => b.addEventListener('click', async () => { await taskCall('task_set_state', {id:+b.dataset.dpDone, state:'completada'}); renderDockPanel('tareas'); }));
+    const form = $('#dpTaskForm'); if(form) form.addEventListener('submit', async e => { e.preventDefault(); const title=$('#dpTaskTitle').value.trim(); if(!title) return; await taskCall('task_create', {title:title, desc:'', prio:'media', tag:''}); renderDockPanel('tareas'); });
+  }else if(view==='habitos'){
+    $$('#dockPanel [data-dp-habit]').forEach(b => b.addEventListener('click', async () => { await toggleHabitToday(+b.dataset.dpHabit, true); renderDockPanel('habitos'); }));
+  }else if(view==='enfoque'){
+    $$('#dockPanel [data-dp-min]').forEach(b => b.addEventListener('click', () => {
+      const m = +b.dataset.dpMin;
+      S.focus.total = m*60; S.focus.left = m*60; S.focus.kind = b.dataset.dpKind;
+      if(window.__TAURI__) window.__TAURI__.core.invoke('focus_reset').catch(()=>{});
+      renderDockPanel('enfoque');
+    }));
+    const uc = $('#dpUseCustom');
+    if(uc) uc.addEventListener('click', () => {
+      const v = Math.min(240, Math.max(1, parseInt($('#dpCustomMin').value||'30',10)));
+      S.focus.total = v*60; S.focus.left = v*60; S.focus.kind = 'enfoque';
+      if(window.__TAURI__) window.__TAURI__.core.invoke('focus_reset').catch(()=>{});
+      renderDockPanel('enfoque');
+    });
+    const tg = $('#dpFocusToggle');
+    if(tg) tg.addEventListener('click', async () => {
+      const F = S.focus;
+      try{
+        const t = F.running ? await window.__TAURI__.core.invoke('focus_pause')
+          : (F.left < F.total ? await window.__TAURI__.core.invoke('focus_resume')
+          : await window.__TAURI__.core.invoke('focus_start', {minutes:Math.max(1, Math.round(F.total/60)), kind:F.kind}));
+        applyFocusTimer(t);
+      }catch(e){ console.error(e); }
+      renderDockPanel('enfoque');
+    });
+    const rs = $('#dpFocusReset');
+    if(rs) rs.addEventListener('click', async () => { try{ applyFocusTimer(await window.__TAURI__.core.invoke('focus_reset')); }catch(e){} renderDockPanel('enfoque'); });
+  }else if(view==='correo'){
+    const back = $('#dpMailBack'); if(back) back.addEventListener('click', () => { dockMailOpen=null; renderDockPanel('correo'); });
+    $$('#dockPanel [data-dp-mail]').forEach(r => r.addEventListener('click', async () => {
+      const id = +r.dataset.dpMail; dockMailOpen = id;
+      const mail = S.mails.find(m=>m.id===id);
+      if(mail && !mail.read && window.__TAURI__){ try{ applyMailState(await window.__TAURI__.core.invoke('mail_update', {id:id, read:true})); }catch(e){} }
+      renderDockPanel('correo');
+    }));
+  }else if(view==='mipc'){
+    const body = $('#dpPcBody');
+    if(window.__TAURI__){
+      window.__TAURI__.core.invoke('pc_metrics').then(m => {
+        const b = $('#dpPcBody'); if(!b) return;
+        const disk = (m.disks||[]).reduce((a,d)=>({total:a.total+d.total, available:a.available+d.available}), {total:0, available:0});
+        b.innerHTML = dpStat('CPU', Math.round(m.cpu)+'%')+dpStat('RAM', fmtSize(m.memUsed)+' / '+fmtSize(m.memTotal))+dpStat('Disco', disk.total?fmtSize(disk.total-disk.available)+' / '+fmtSize(disk.total):'—')+dpStat('Procesos', m.processes)+dpStat('Encendido', Math.floor(m.uptime/3600)+' h');
+      }).catch(()=>{});
+    }else if(body){
+      body.innerHTML = dpStat('Núcleos', navigator.hardwareConcurrency||'—')+dpStat('Memoria', navigator.deviceMemory?('≈ '+navigator.deviceMemory+' GB'):'No expuesta');
+    }
+  }else if(view==='ajustes'){
+    const th = $('#dpTheme'); if(th) th.addEventListener('change', () => { S.settings.light = th.checked; document.body.classList.toggle('light', th.checked); });
+    const tv = $('#dpTts'); if(tv) tv.addEventListener('change', () => { S.settings.tts = tv.checked; });
+    const b = $('#dpOpenApp2'); if(b) b.addEventListener('click', dockOpenApp);
+  }
+}
+
+if(ISLAND_ONLY){
+  document.body.classList.add('island-only');
+  applyDockInfo({edge:'top'});
+  if(window.__TAURI__){
+    window.__TAURI__.core.invoke('dock_apply', {edge:'top', panel:false}).then(applyDockInfo).catch(()=>{});
+    island.addEventListener('pointerdown', e => {
+      if(e.target.closest('button')) return;
+      if(dockPanelView) closeDockPanel();
+    });
+    const restore = $('#dockRestore'); if(restore) restore.addEventListener('click', dockOpenApp);
+    if(window.__TAURI__.event){
+      window.__TAURI__.event.listen('focus-tick', ev => applyFocusTimer(ev.payload)).catch(()=>{});
+      window.__TAURI__.event.listen('focus-done', ev => onFocusDone(ev.payload)).catch(()=>{});
+      window.__TAURI__.event.listen('habit-due', () => { if(dockPanelView==='habitos') renderDockPanel('habitos'); }).catch(()=>{});
+      window.__TAURI__.event.listen('dock-layout', ev => applyDockInfo(ev.payload)).catch(()=>{});
+    }
+  }
+  document.addEventListener('pointerdown', e => {
+    if(!dockPanelView) return;
+    if(e.target.closest('#dockPanel') || e.target.closest('#island')) return;
+    closeDockPanel();
+  });
+  $('#islandBtns').addEventListener('click', e => {
+    const b = e.target.closest('[data-view]');
+    if(!b) return;
+    e.stopPropagation();
+    openDockPanel(b.dataset.view);
+  }, true);
+  $('#islandClose').addEventListener('click', shutdownApp);
+}else{
+  /* La app principal escucha los toques de la ventana isla. */
+  window.addEventListener('storage', e => {
+    if(e.key !== 'troko-navigate' || !e.newValue) return;
+    try{
+      const d = JSON.parse(e.newValue);
+      if(d && d.view && MODULES.some(m => m.id===d.view)) go(d.view);
+    }catch(err){}
+  });
+  if(window.__TAURI__ && window.__TAURI__.event){
+    window.__TAURI__.event.listen('habit-due', ev => showHabitBanner(ev.payload)).catch(() => {});
+    window.__TAURI__.event.listen('focus-tick', ev => applyFocusTimer(ev.payload)).catch(() => {});
+    window.__TAURI__.event.listen('focus-done', ev => onFocusDone(ev.payload)).catch(() => {});
+    window.__TAURI__.event.listen('troko-main-shown', () => reloadFromDb()).catch(() => {});
+    window.__TAURI__.event.listen('troko-navigate', ev => {
+      const v = ev && ev.payload && ev.payload.view;
+      if(!v || !MODULES.some(m => m.id===v)) return;
+      go(v);
+      try{
+        const w = window.__TAURI__.window.getCurrentWindow();
+        w.show(); w.unminimize(); w.setFocus();
+      }catch(e){}
+    }).catch(() => {});
+  }
+}
+
+/* ---------------- RELOJ ---------------- */
+function tickClock(){
+  const t = new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'});
+  $('#clock').textContent = t;
+  $('#islandClock').textContent = t;
+}
+setInterval(tickClock, 1000); tickClock();
+
+/* ---------------- ARRANQUE ---------------- */
+function bootChat(){
+  if(S.chat && S.chat.length){ S.chat.forEach(m => paintMsg(m.role, m.text)); return; }
+  addMsg('ai', 'Hola'+(S.settings.userName?', '+S.settings.userName:'')+'. Soy Troko, corriendo 100 % en local con '+S.model+'.\n\nEl chat ya funciona: escribe abajo o toca una sugerencia. Pídeme «crea una tarea: …», «inicia un enfoque de 25 minutos» o di «ayuda».', false);
+}
+/* Aplica a la interfaz los ajustes guardados (tema, isla, sonido, voz, temperatura y modelo). */
+function applySettingsUI(withModel){
+  document.body.classList.toggle('light', !!S.settings.light);
+  $('#setTheme').checked = !!S.settings.light;
+  $('#setIsland').checked = !!S.settings.islandExpanded;
+  island.classList.toggle('expanded', !!S.settings.islandExpanded);
+  $('#setSound').checked = !!S.settings.sound;
+  $('#setTTS').checked = !!S.settings.tts;
+  $('#setTemp').value = S.settings.temp;
+  $('#tempVal').textContent = (+S.settings.temp).toFixed(1)+' · '+(S.settings.temp<0.4?'precisa':S.settings.temp<1?'equilibrada':'creativa');
+  $$('#taskFilters .chip').forEach(c => c.classList.toggle('on', c.dataset.f===S.taskFilter));
+  if(withModel){
+    $('#sideModel').textContent = 'Modelo: '+S.model;
+    $('#chatModelLine').textContent = S.model+' (GGUF) · responde en este equipo, sin internet';
+  }
+}
+(async function boot(){
+  const stored = await storeLoad();
+  HAD_STORED = stored ? applyStored(stored) : false;
+  if(window.__TAURI__ && !HAD_STORED && !ISLAND_CONTEXT){
+    try{ await seedDatabase(); }catch(e){ console.error('state_seed', e); }
+  }
+  buildNav(); applySettingsUI(true); renderHome(); renderTasks(); renderHabits(); renderFocus(); renderMail(); renderSuggest(); bootChat();
+  go(MODULES.some(m => m.id===S.view) ? S.view : 'inicio');
+  refreshPC(); autoloadModel(); refreshModels(); checkGate();
+  if(!ISLAND_CONTEXT) initSystemSettings();
+  if(!ISLAND_CONTEXT) refreshConversations();
+  if(window.__TAURI__) window.__TAURI__.core.invoke('focus_status').then(applyFocusTimer).catch(()=>{});
+  if(!ISLAND_CONTEXT) persist();
+})();
+</script>
+</body>
+</html>

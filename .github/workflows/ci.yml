@@ -1,0 +1,60 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [windows-latest, ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Dependencias del sistema (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libwebkit2gtk-4.1-dev build-essential curl wget file \
+            libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev \
+            libasound2-dev speech-dispatcher libspeechd-dev libclang-dev cmake pkg-config libdbus-1-dev
+
+      - name: Dependencias del sistema (macOS)
+        if: runner.os == 'macOS'
+        run: brew install cmake
+
+      - name: Instalar CLI de Tauri
+        run: npm install
+
+      - name: Pruebas Rust (Windows)
+        if: runner.os == 'Windows'
+        working-directory: src-tauri
+        env:
+          WHISPER_DONT_GENERATE_BINDINGS: 1
+          RUST_BACKTRACE: 1
+        run: cargo test
+
+      - name: Pruebas Rust (Linux/macOS)
+        if: runner.os != 'Windows'
+        working-directory: src-tauri
+        env:
+          RUST_BACKTRACE: 1
+        run: cargo test
+
+      - name: Compilar aplicación (Windows)
+        if: runner.os == 'Windows'
+        env:
+          WHISPER_DONT_GENERATE_BINDINGS: 1
+        run: npm run build -- --no-bundle
+
+      - name: Compilar aplicación (Linux/macOS)
+        if: runner.os != 'Windows'
+        run: npm run build -- --no-bundle
