@@ -13,11 +13,11 @@ jobs:
         os: [windows-latest, ubuntu-latest, macos-latest]
     runs-on: ${{ matrix.os }}
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7.0.1
       - uses: dtolnay/rust-toolchain@stable
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7.2.0
         with:
-          node-version: 20
+          node-version: 22
 
       - name: Dependencias del sistema (Linux)
         if: runner.os == 'Linux'
@@ -31,6 +31,16 @@ jobs:
         if: runner.os == 'macOS'
         run: brew install cmake
 
+      - name: Liberar espacio (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache/CodeQL
+          sudo apt-get clean
+
+      - name: Entorno MSVC (Windows)
+        if: runner.os == 'Windows'
+        uses: ilammy/msvc-dev-cmd@v1
+
       - name: Instalar CLI de Tauri
         run: npm install
 
@@ -40,14 +50,14 @@ jobs:
         env:
           WHISPER_DONT_GENERATE_BINDINGS: 1
           RUST_BACKTRACE: 1
-        run: cargo test
+        run: cargo test --config profile.dev.debug=0 --config profile.test.debug=0
 
       - name: Pruebas Rust (Linux/macOS)
         if: runner.os != 'Windows'
         working-directory: src-tauri
         env:
           RUST_BACKTRACE: 1
-        run: cargo test
+        run: cargo test --config profile.dev.debug=0 --config profile.test.debug=0
 
       - name: Compilar aplicación (Windows)
         if: runner.os == 'Windows'
