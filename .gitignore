@@ -4,7 +4,8 @@
 /src-tauri/gen/schemas
 
 # Modelos de IA (pesados; se colocan en la carpeta de datos de la app)
-/src-tauri/models
+/src-tauri/models/*
+!/src-tauri/models/.keep
 
 # Paquete de entrega (instalador grande)
 /entrega

@@ -1,0 +1,6 @@
+Carpeta de modelos de IA.
+
+Los archivos reales (.gguf, tokenizer.json, whisper/*.bin) se colocan aquí en el
+equipo de desarrollo y NO se suben al repositorio (ver .gitignore). Este archivo
+mantiene la carpeta presente para que tauri-build pueda resolver el recurso
+"models" en integración continua.
