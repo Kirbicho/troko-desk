@@ -180,6 +180,12 @@ fn main() {
 
     let mut config = Config::new(&whisper_root);
 
+    if target.contains("darwin") {
+        let deployment =
+            env::var("MACOSX_DEPLOYMENT_TARGET").unwrap_or_else(|_| "11.0".to_string());
+        config.define("CMAKE_OSX_DEPLOYMENT_TARGET", deployment);
+    }
+
     config
         .profile("Release")
         .define("BUILD_SHARED_LIBS", "OFF")
