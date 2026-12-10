@@ -1,6 +1,12 @@
 cmake_minimum_required(VERSION 3.5) # for add_link_options and implicit target directories.
 project("whisper.cpp" C CXX)
 project("whisper.cpp" VERSION 1.8.3)
+
+if (APPLE)
+    # std::filesystem requiere macOS 10.15+; forzamos un mínimo moderno.
+    add_compile_options(-mmacosx-version-min=11.0)
+endif()
+
 include(CheckIncludeFileCXX)
 
 set(SOVERSION 1)
