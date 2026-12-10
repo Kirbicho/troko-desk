@@ -117,7 +117,7 @@ Requisitos del sistema:
     libxdo-dev libssl-dev libayatana-appindicator3-dev librsvg2-dev \
     libasound2-dev speech-dispatcher libspeechd-dev libclang-dev cmake pkg-config libdbus-1-dev
   ```
-- **macOS:** `xcode-select --install` y `brew install cmake`.
+- **macOS:** `xcode-select --install` y `brew install cmake`. Exporta `MACOSX_DEPLOYMENT_TARGET=11.0` antes de compilar (whisper.cpp usa `std::filesystem`, que requiere macOS 10.15+).
 
 Después, en la carpeta del proyecto:
 
